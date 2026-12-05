@@ -38,11 +38,16 @@ import com.google.android.exoplayer2.source.BehindLiveWindowException;
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.ProgressiveMediaSource;
 import com.google.android.exoplayer2.source.hls.HlsMediaSource;
-import com.google.android.exoplayer2.upstream.DefaultHttpDataSource;
+import com.google.android.exoplayer2.ext.okhttp.OkHttpDataSource;
+import com.google.android.exoplayer2.upstream.DefaultLoadErrorHandlingPolicy;
+import com.google.android.exoplayer2.upstream.HttpDataSource;
+import okhttp3.ConnectionPool;
+import okhttp3.OkHttpClient;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -58,6 +63,7 @@ public class RadioActivity extends AppCompatActivity {
     private static final Pattern FREQ = Pattern.compile("(\\d{2,3}(?:\\.\\d)?)");
 
     private ExoPlayer player;
+    private OkHttpClient httpClient;
     private final SpectrumAnalyzer analyzer = new SpectrumAnalyzer();
 
     // หน้ารายการ
@@ -378,7 +384,8 @@ public class RadioActivity extends AppCompatActivity {
         };
 
         DefaultLoadControl loadControl = new DefaultLoadControl.Builder()
-                .setBufferDurationsMs(15000, 30000, 1000, 1500)
+                .setBufferDurationsMs(10000, 10000, 3000, 4000)
+                .setBackBuffer(6000, false)
                 .setPrioritizeTimeOverSizeThresholds(true)
                 .build();
         player = new ExoPlayer.Builder(this, renderers)
@@ -439,12 +446,19 @@ public class RadioActivity extends AppCompatActivity {
         });
     }
 
-    private DefaultHttpDataSource.Factory dataSource(Channel c) {
-        DefaultHttpDataSource.Factory f = new DefaultHttpDataSource.Factory()
-                .setUserAgent("Mozilla/5.0 (Linux; Android) TadioTV/2.5")
-                .setConnectTimeoutMs(15000)
-                .setReadTimeoutMs(20000)
-                .setAllowCrossProtocolRedirects(true);
+    private HttpDataSource.Factory dataSource(Channel c) {
+        if (httpClient == null) {
+            httpClient = new OkHttpClient.Builder()
+                    .connectionPool(new ConnectionPool(5, 5, TimeUnit.MINUTES))
+                    .connectTimeout(12, TimeUnit.SECONDS)
+                    .readTimeout(20, TimeUnit.SECONDS)
+                    .followRedirects(true)
+                    .followSslRedirects(true)
+                    .retryOnConnectionFailure(true)
+                    .build();
+        }
+        OkHttpDataSource.Factory f = new OkHttpDataSource.Factory(httpClient)
+                .setUserAgent("Mozilla/5.0 (Linux; Android) TadioTV/2.5");
         if (!c.headers.isEmpty()) {
             f.setDefaultRequestProperties(c.headers);
         }
@@ -464,14 +478,28 @@ public class RadioActivity extends AppCompatActivity {
         refreshedOnError = false;
         ui.removeCallbacks(retryRunnable);
 
-        MediaItem item = MediaItem.fromUri(Uri.parse(c.url));
+        MediaItem.Builder itemBuilder = new MediaItem.Builder().setUri(Uri.parse(c.url));
+        if (c.kind == Channel.KIND_HLS) {
+            itemBuilder.setLiveConfiguration(
+                    new MediaItem.LiveConfiguration.Builder()
+                            .setTargetOffsetMs(8000)
+                            .setMinOffsetMs(6000)
+                            .setMaxOffsetMs(10000)
+                            .setMinPlaybackSpeed(1.0f)
+                            .setMaxPlaybackSpeed(1.0f)
+                            .build()
+            );
+        }
+        MediaItem item = itemBuilder.build();
         MediaSource source;
+        DefaultLoadErrorHandlingPolicy errorPolicy = new DefaultLoadErrorHandlingPolicy(6);
         if (c.kind == Channel.KIND_HLS) {
             source = new HlsMediaSource.Factory(dataSource(c))
-                    .setAllowChunklessPreparation(true)
+                    .setLoadErrorHandlingPolicy(errorPolicy)
                     .createMediaSource(item);
         } else {
             source = new ProgressiveMediaSource.Factory(dataSource(c), new DefaultExtractorsFactory())
+                    .setLoadErrorHandlingPolicy(errorPolicy)
                     .createMediaSource(item);
         }
         player.setMediaSource(source);
