@@ -1,6 +1,9 @@
 package com.tadiotv.app;
 
 import android.content.Context;
+import android.media.AudioManager;
+import android.media.MediaPlayer;
+import android.os.PowerManager;
 import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
@@ -44,6 +47,8 @@ import com.google.android.exoplayer2.upstream.DefaultLoadErrorHandlingPolicy;
 import com.google.android.exoplayer2.upstream.HttpDataSource;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Map;
 import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.TimeUnit;
@@ -63,6 +68,11 @@ public class RadioActivity extends AppCompatActivity {
 
     private ExoPlayer player;
     private OkHttpClient httpClient;
+    private MediaPlayer nativePlayer;
+    private boolean usingNative = false;
+    private boolean nativePrepared = false;
+    private boolean nativeBuffering = false;
+    private float currentVolume = 1.0f;
     private final SpectrumAnalyzer analyzer = new SpectrumAnalyzer();
 
     // หน้ารายการ
@@ -90,10 +100,12 @@ public class RadioActivity extends AppCompatActivity {
     private final Runnable retryRunnable = new Runnable() {
         @Override
         public void run() {
-            if (player != null && current != null && !destroyed) {
-                if (current.kind == Channel.KIND_HLS) {
-                    player.seekToDefaultPosition();
-                }
+            if (current == null || destroyed) {
+                return;
+            }
+            if (usingNative) {
+                playNativeHls(current);
+            } else if (player != null) {
                 player.prepare();
                 player.setPlayWhenReady(true);
             }
@@ -227,8 +239,15 @@ public class RadioActivity extends AppCompatActivity {
                 new SeekBar.OnSeekBarChangeListener() {
                     @Override
                     public void onProgressChanged(SeekBar bar, int progress, boolean fromUser) {
+                        currentVolume = progress / 100f;
                         if (player != null) {
-                            player.setVolume(progress / 100f);
+                            player.setVolume(currentVolume);
+                        }
+                        if (nativePlayer != null) {
+                            try {
+                                nativePlayer.setVolume(currentVolume, currentVolume);
+                            } catch (Throwable ignored) {
+                            }
                         }
                     }
 
@@ -477,38 +496,119 @@ public class RadioActivity extends AppCompatActivity {
         refreshedOnError = false;
         ui.removeCallbacks(retryRunnable);
 
-        MediaItem.Builder itemBuilder = new MediaItem.Builder().setUri(Uri.parse(c.url));
         if (c.kind == Channel.KIND_HLS) {
-            itemBuilder.setLiveConfiguration(
-                    new MediaItem.LiveConfiguration.Builder()
-                            .setTargetOffsetMs(8000)
-                            .setMinOffsetMs(6000)
-                            .setMaxOffsetMs(10000)
-                            .setMinPlaybackSpeed(1.0f)
-                            .setMaxPlaybackSpeed(1.0f)
-                            .build()
-            );
-        }
-        MediaItem item = itemBuilder.build();
-        MediaSource source;
-        DefaultLoadErrorHandlingPolicy errorPolicy = new DefaultLoadErrorHandlingPolicy(6);
-        if (c.kind == Channel.KIND_HLS) {
-            source = new HlsMediaSource.Factory(dataSource(c))
-                    .setLoadErrorHandlingPolicy(errorPolicy)
-                    .createMediaSource(item);
+            usingNative = true;
+            player.setPlayWhenReady(false);
+            player.stop();
+            playNativeHls(c);
         } else {
-            source = new ProgressiveMediaSource.Factory(dataSource(c), new DefaultExtractorsFactory())
-                    .setLoadErrorHandlingPolicy(errorPolicy)
+            usingNative = false;
+            releaseNative();
+            MediaItem item = new MediaItem.Builder().setUri(Uri.parse(c.url)).build();
+            MediaSource source = new ProgressiveMediaSource.Factory(dataSource(c), new DefaultExtractorsFactory())
+                    .setLoadErrorHandlingPolicy(new DefaultLoadErrorHandlingPolicy(6))
                     .createMediaSource(item);
+            player.setMediaSource(source);
+            player.prepare();
+            player.setPlayWhenReady(true);
         }
-        player.setMediaSource(source);
-        player.prepare();
-        player.setPlayWhenReady(true);
 
         showStationInfo(c);
         setStatus(R.string.radio_connecting);
         setPlayGlyph(true);
         adapter.setSelectedKey(c.key());
+    }
+
+
+    private void releaseNative() {
+        if (nativePlayer != null) {
+            try {
+                nativePlayer.reset();
+                nativePlayer.release();
+            } catch (Throwable ignored) {
+            }
+            nativePlayer = null;
+        }
+        nativePrepared = false;
+        nativeBuffering = false;
+    }
+
+    private void playNativeHls(final Channel c) {
+        releaseNative();
+        nativeBuffering = true;
+        try {
+            final MediaPlayer mp = new MediaPlayer();
+            nativePlayer = mp;
+            mp.setAudioStreamType(AudioManager.STREAM_MUSIC);
+            mp.setWakeMode(getApplicationContext(), PowerManager.PARTIAL_WAKE_LOCK);
+            mp.setVolume(currentVolume, currentVolume);
+
+            Map<String, String> headers = new HashMap<String, String>(c.headers);
+            if (!headers.containsKey("User-Agent")) {
+                headers.put("User-Agent", "Mozilla/5.0 (Linux; Android) TadioTV/2.5");
+            }
+            mp.setDataSource(this, Uri.parse(c.url), headers);
+
+            mp.setOnPreparedListener(new MediaPlayer.OnPreparedListener() {
+                @Override
+                public void onPrepared(MediaPlayer player1) {
+                    if (destroyed || nativePlayer != player1) {
+                        return;
+                    }
+                    nativePrepared = true;
+                    nativeBuffering = false;
+                    retryCount = 0;
+                    player1.start();
+                    updateStatus();
+                }
+            });
+            mp.setOnInfoListener(new MediaPlayer.OnInfoListener() {
+                @Override
+                public boolean onInfo(MediaPlayer player1, int what, int extra) {
+                    if (what == MediaPlayer.MEDIA_INFO_BUFFERING_START) {
+                        nativeBuffering = true;
+                        updateStatus();
+                    } else if (what == MediaPlayer.MEDIA_INFO_BUFFERING_END) {
+                        nativeBuffering = false;
+                        updateStatus();
+                    }
+                    return false;
+                }
+            });
+            mp.setOnErrorListener(new MediaPlayer.OnErrorListener() {
+                @Override
+                public boolean onError(MediaPlayer player1, int what, int extra) {
+                    if (destroyed || nativePlayer != player1) {
+                        return true;
+                    }
+                    nativePrepared = false;
+                    nativeBuffering = false;
+                    if (retryCount < MAX_RETRY && current != null) {
+                        retryCount++;
+                        setStatus(R.string.radio_connecting);
+                        ui.removeCallbacks(retryRunnable);
+                        ui.postDelayed(retryRunnable, 1500L * retryCount);
+                        return true;
+                    }
+                    if (!refreshedOnError) {
+                        refreshedOnError = true;
+                        setStatus(R.string.radio_relinking);
+                        refreshFromNet(false);
+                        return true;
+                    }
+                    setStatus(R.string.radio_error);
+                    setPlayGlyph(false);
+                    spectrum.setActive(false);
+                    Toast.makeText(RadioActivity.this, R.string.err_play, Toast.LENGTH_LONG).show();
+                    return true;
+                }
+            });
+            mp.prepareAsync();
+        } catch (Throwable t) {
+            releaseNative();
+            setStatus(R.string.radio_error);
+            setPlayGlyph(false);
+        }
     }
 
     /** ชื่อสถานี + เลขคลื่น (ถ้าชื่อมีเลข 88-108 เช่น FM97, 105.5, จส.100) */
@@ -558,7 +658,21 @@ public class RadioActivity extends AppCompatActivity {
             }
             return;
         }
-        if (player.getPlayWhenReady() && player.getPlaybackState() != Player.STATE_IDLE) {
+        if (usingNative) {
+            if (nativePlayer != null && nativePrepared) {
+                try {
+                    if (nativePlayer.isPlaying()) {
+                        nativePlayer.pause();
+                    } else {
+                        nativePlayer.start();
+                    }
+                } catch (Throwable ignored) {
+                }
+            } else {
+                retryCount = 0;
+                playNativeHls(current);
+            }
+        } else if (player.getPlayWhenReady() && player.getPlaybackState() != Player.STATE_IDLE) {
             player.setPlayWhenReady(false);
         } else {
             retryCount = 0;
@@ -602,7 +716,30 @@ public class RadioActivity extends AppCompatActivity {
     }
 
     private void updateStatus() {
-        if (player == null || current == null) {
+        if (current == null) {
+            return;
+        }
+        if (usingNative) {
+            boolean audible = false;
+            try {
+                audible = nativePlayer != null && nativePrepared && nativePlayer.isPlaying();
+            } catch (Throwable ignored) {
+            }
+            boolean wantPlay = audible || nativeBuffering || (nativePlayer != null && !nativePrepared);
+            setPlayGlyph(wantPlay);
+            spectrum.setActive(false);
+            led.setBackgroundResource(audible ? R.drawable.bg_led_on : R.drawable.bg_led_off);
+            pOnAir.setTextColor(audible ? 0xFFFFE9B0 : 0xFF8A7A5A);
+            if (nativeBuffering || (wantPlay && !nativePrepared)) {
+                setStatus(R.string.radio_buffering);
+            } else if (audible) {
+                setStatus(R.string.radio_playing);
+            } else {
+                setStatus(R.string.radio_paused);
+            }
+            return;
+        }
+        if (player == null) {
             return;
         }
         int st = player.getPlaybackState();
@@ -627,6 +764,7 @@ public class RadioActivity extends AppCompatActivity {
     protected void onDestroy() {
         destroyed = true;
         ui.removeCallbacksAndMessages(null);
+        releaseNative();
         if (player != null) {
             player.release();
             player = null;
