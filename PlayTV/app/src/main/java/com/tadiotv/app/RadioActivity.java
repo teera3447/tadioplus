@@ -38,13 +38,15 @@ import com.google.android.exoplayer2.source.BehindLiveWindowException;
 import com.google.android.exoplayer2.source.MediaSource;
 import com.google.android.exoplayer2.source.ProgressiveMediaSource;
 import com.google.android.exoplayer2.source.hls.HlsMediaSource;
-import com.google.android.exoplayer2.upstream.DefaultHttpDataSource;
+import okhttp3.ConnectionPool;
+import okhttp3.OkHttpClient;
 import com.google.android.exoplayer2.upstream.DefaultLoadErrorHandlingPolicy;
 import com.google.android.exoplayer2.upstream.HttpDataSource;
 
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Locale;
+import java.util.concurrent.TimeUnit;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
@@ -60,6 +62,7 @@ public class RadioActivity extends AppCompatActivity {
     private static final Pattern FREQ = Pattern.compile("(\\d{2,3}(?:\\.\\d)?)");
 
     private ExoPlayer player;
+    private OkHttpClient httpClient;
     private final SpectrumAnalyzer analyzer = new SpectrumAnalyzer();
 
     // หน้ารายการ
@@ -443,12 +446,18 @@ public class RadioActivity extends AppCompatActivity {
     }
 
     private HttpDataSource.Factory dataSource(Channel c) {
-        DefaultHttpDataSource.Factory f = new DefaultHttpDataSource.Factory()
-                .setUserAgent("Mozilla/5.0 (Linux; Android) TadioTV/2.5")
-                .setConnectTimeoutMs(12000)
-                .setReadTimeoutMs(20000)
-                .setAllowCrossProtocolRedirects(true)
-                .setKeepPostFor302Redirects(true);
+        if (httpClient == null) {
+            httpClient = new OkHttpClient.Builder()
+                    .connectionPool(new ConnectionPool(5, 5, TimeUnit.MINUTES))
+                    .connectTimeout(12, TimeUnit.SECONDS)
+                    .readTimeout(20, TimeUnit.SECONDS)
+                    .followRedirects(true)
+                    .followSslRedirects(true)
+                    .retryOnConnectionFailure(true)
+                    .build();
+        }
+        OkHttp3DataSource.Factory f = new OkHttp3DataSource.Factory(httpClient)
+                .setUserAgent("Mozilla/5.0 (Linux; Android) TadioTV/2.5");
         if (!c.headers.isEmpty()) {
             f.setDefaultRequestProperties(c.headers);
         }

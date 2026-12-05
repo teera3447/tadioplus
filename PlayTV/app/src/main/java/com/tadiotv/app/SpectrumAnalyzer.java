@@ -33,7 +33,10 @@ public class SpectrumAnalyzer implements TeeAudioProcessor.AudioBufferSink {
     private int filled = 0;
     private int channels = 2;
     private int encoding = C.ENCODING_PCM_16BIT;
-    private volatile float[] bars = new float[BARS];
+    private final float[] barsA = new float[BARS];
+    private final float[] barsB = new float[BARS];
+    private boolean useA = true;
+    private volatile float[] bars = barsA;
     private volatile long lastNanos = 0;
 
     public SpectrumAnalyzer() {
@@ -81,7 +84,7 @@ public class SpectrumAnalyzer implements TeeAudioProcessor.AudioBufferSink {
         }
         int bytesPerSample = pcm16 ? 2 : 4;
         int frameBytes = bytesPerSample * channels;
-        ByteBuffer b = buffer.order(ByteOrder.LITTLE_ENDIAN);
+        ByteBuffer b = buffer.duplicate().order(ByteOrder.LITTLE_ENDIAN);
         for (int i = b.position(); i + frameBytes <= b.limit(); i += frameBytes) {
             float sum = 0;
             for (int c = 0; c < channels; c++) {
@@ -90,19 +93,23 @@ public class SpectrumAnalyzer implements TeeAudioProcessor.AudioBufferSink {
             }
             frame[filled++] = sum / channels;
             if (filled == N) {
-                analyze();
+                long now = System.nanoTime();
+                if (now - lastNanos >= 33000000L) {
+                    analyze(now);
+                }
                 filled = 0;
             }
         }
     }
 
-    private void analyze() {
+    private void analyze(long now) {
         for (int i = 0; i < N; i++) {
             re[i] = frame[i] * window[i];
             im[i] = 0f;
         }
         fft();
-        float[] out = new float[BARS];
+        float[] out = useA ? barsB : barsA;
+        useA = !useA;
         for (int b = 0; b < BARS; b++) {
             float max = 0f;
             for (int k = binLo[b]; k < binHi[b]; k++) {
@@ -117,7 +124,7 @@ public class SpectrumAnalyzer implements TeeAudioProcessor.AudioBufferSink {
             out[b] = level < 0f ? 0f : (level > 1f ? 1f : level);
         }
         bars = out;
-        lastNanos = System.nanoTime();
+        lastNanos = now;
     }
 
     /** FFT radix-2 แบบ in-place */
