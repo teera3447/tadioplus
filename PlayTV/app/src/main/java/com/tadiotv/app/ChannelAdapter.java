@@ -2,6 +2,7 @@ package com.tadiotv.app;
 
 import android.content.Context;
 import android.graphics.Color;
+import android.graphics.drawable.Drawable;
 import android.graphics.drawable.GradientDrawable;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -10,22 +11,33 @@ import android.widget.ImageView;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import java.util.ArrayList;
 import java.util.List;
 
-/** ตารางช่อง (การ์ดขาว + โลโก้ช่อง + เลขช่อง + ชื่อช่อง) */
+/** ตารางช่อง (ใช้ DiffUtil อัปเดตเฉพาะช่องที่เปลี่ยน + ลดการสร้าง Drawable ซ้ำ) */
 public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.VH> {
 
     public interface OnChannelClick {
         void onClick(Channel channel);
     }
 
-    private static final String[] PALETTE = {
-            "#F26F21", "#E53935", "#1E88E5", "#43A047", "#6A1B9A",
-            "#00897B", "#FB8C00", "#3949AB", "#D81B60", "#5E35B1"
+    private static final int[] PALETTE = {
+            Color.parseColor("#F26F21"),
+            Color.parseColor("#E53935"),
+            Color.parseColor("#1E88E5"),
+            Color.parseColor("#43A047"),
+            Color.parseColor("#6A1B9A"),
+            Color.parseColor("#00897B"),
+            Color.parseColor("#FB8C00"),
+            Color.parseColor("#3949AB"),
+            Color.parseColor("#D81B60"),
+            Color.parseColor("#5E35B1")
     };
+    private static final int COLOR_UNPLAYABLE = Color.parseColor("#B00020");
+    private static final int COLOR_NORMAL = Color.parseColor("#333333");
 
     private final List<Channel> data = new ArrayList<Channel>();
     private OnChannelClick listener;
@@ -35,13 +47,39 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.VH> {
         this.listener = listener;
     }
 
-    public void setData(List<Channel> list) {
+    public void setData(final List<Channel> newList) {
+        final List<Channel> oldList = new ArrayList<Channel>(data);
+        DiffUtil.DiffResult diff = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() {
+                return oldList.size();
+            }
+
+            @Override
+            public int getNewListSize() {
+                return newList.size();
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldPos, int newPos) {
+                return oldList.get(oldPos).key().equals(newList.get(newPos).key());
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldPos, int newPos) {
+                Channel a = oldList.get(oldPos);
+                Channel b = newList.get(newPos);
+                return a.name.equals(b.name)
+                        && a.chno.equals(b.chno)
+                        && a.logo.equals(b.logo)
+                        && a.playable() == b.playable();
+            }
+        });
         data.clear();
-        data.addAll(list);
-        notifyDataSetChanged();
+        data.addAll(newList);
+        diff.dispatchUpdatesTo(this);
     }
 
-    /** อัปเดตเฉพาะการ์ดที่เปลี่ยน (เดิมรีเฟรชทั้งตารางทุกครั้ง ทำให้กระพริบ/เลื่อนสะดุด) */
     public void setSelectedKey(String key) {
         String old = selectedKey;
         this.selectedKey = key == null ? "" : key;
@@ -72,16 +110,12 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.VH> {
         holder.tvChno.setText(c.chno.length() > 0 ? ctx.getString(R.string.ch_no, c.chno) : c.group);
         holder.tvFallback.setText(initial(c.name));
 
-        GradientDrawable bg = new GradientDrawable();
-        bg.setShape(GradientDrawable.OVAL);
-        bg.setColor(colorOf(c.name));
-        holder.tvFallback.setBackground(bg);
-
-        if (!c.playable()) {
-            holder.tvName.setTextColor(Color.parseColor("#B00020"));
-        } else {
-            holder.tvName.setTextColor(Color.parseColor("#333333"));
+        Drawable bg = holder.tvFallback.getBackground();
+        if (bg instanceof GradientDrawable) {
+            ((GradientDrawable) bg).setColor(colorOf(c.name));
         }
+
+        holder.tvName.setTextColor(c.playable() ? COLOR_NORMAL : COLOR_UNPLAYABLE);
 
         LogoLoader.load(ctx, holder.ivLogo, holder.tvFallback, c.logo);
 
@@ -112,14 +146,13 @@ public class ChannelAdapter extends RecyclerView.Adapter<ChannelAdapter.VH> {
 
     private static int colorOf(String name) {
         if (name == null) {
-            return Color.parseColor(PALETTE[0]);
+            return PALETTE[0];
         }
         int h = 0;
         for (int i = 0; i < name.length(); i++) {
             h = h * 31 + name.charAt(i);
         }
-        int idx = Math.abs(h) % PALETTE.length;
-        return Color.parseColor(PALETTE[idx]);
+        return PALETTE[Math.abs(h) % PALETTE.length];
     }
 
     static class VH extends RecyclerView.ViewHolder {

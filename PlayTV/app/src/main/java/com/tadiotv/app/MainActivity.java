@@ -32,6 +32,8 @@ import androidx.work.PeriodicWorkRequest;
 import androidx.work.WorkManager;
 
 import com.google.android.exoplayer2.C;
+import android.content.ComponentCallbacks2;
+import com.google.android.exoplayer2.DefaultLoadControl;
 import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.source.BehindLiveWindowException;
 import com.google.android.exoplayer2.Format;
@@ -60,6 +62,8 @@ import java.util.List;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
 import java.util.concurrent.TimeUnit;
 
 import javax.net.ssl.HttpsURLConnection;
@@ -126,6 +130,7 @@ public class MainActivity extends AppCompatActivity {
     private static final int MAX_RETRY = 3;
 
     private final Handler ui = new Handler(Looper.getMainLooper());
+    private final ExecutorService ioPool = Executors.newSingleThreadExecutor();
     private final Runnable retryRunnable = new Runnable() {
         @Override
         public void run() {
@@ -195,25 +200,42 @@ public class MainActivity extends AppCompatActivity {
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
+    protected void onStart() {
+        super.onStart();
         if (player != null && current != null) {
+            player.prepare();
             player.setPlayWhenReady(true);
         }
     }
 
     @Override
-    protected void onPause() {
-        super.onPause();
+    protected void onStop() {
+        super.onStop();
         if (player != null) {
             player.setPlayWhenReady(false);
+            player.stop();
         }
+    }
+
+    @Override
+    public void onTrimMemory(int level) {
+        super.onTrimMemory(level);
+        if (level >= ComponentCallbacks2.TRIM_MEMORY_MODERATE) {
+            LogoLoader.clear();
+        }
+    }
+
+    @Override
+    public void onLowMemory() {
+        super.onLowMemory();
+        LogoLoader.clear();
     }
 
     @Override
     protected void onDestroy() {
         destroyed = true;
         ui.removeCallbacksAndMessages(null);
+        ioPool.shutdownNow();
         if (player != null) {
             player.release();
             player = null;
@@ -243,7 +265,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void loadData() {
         tvUpdated.setText(R.string.loading_data);
-        new Thread(new Runnable() {
+        ioPool.execute(new Runnable() {
             @Override
             public void run() {
                 boolean firstRun = ChannelStore.lastPlaylistTime(MainActivity.this) == 0;
@@ -290,7 +312,7 @@ public class MainActivity extends AppCompatActivity {
                     }
                 });
             }
-        }).start();
+        });
     }
 
     private Channel restoreLast() {
@@ -338,7 +360,14 @@ public class MainActivity extends AppCompatActivity {
 
     private void setupPlayer() {
         trackSelector = new DefaultTrackSelector(this);
-        player = new ExoPlayer.Builder(this).setTrackSelector(trackSelector).build();
+        DefaultLoadControl loadControl = new DefaultLoadControl.Builder()
+                .setBufferDurationsMs(10000, 30000, 1000, 2000)
+                .setPrioritizeTimeOverSizeThresholds(true)
+                .build();
+        player = new ExoPlayer.Builder(this)
+                .setTrackSelector(trackSelector)
+                .setLoadControl(loadControl)
+                .build();
         player.setRepeatMode(Player.REPEAT_MODE_OFF);
         player.addListener(new Player.Listener() {
             @Override
@@ -375,7 +404,7 @@ public class MainActivity extends AppCompatActivity {
 
     private DefaultHttpDataSource.Factory dataSource(Channel c) {
         DefaultHttpDataSource.Factory f = new DefaultHttpDataSource.Factory()
-                .setUserAgent("Mozilla/5.0 (Linux; Android) TadioTV/2.0")
+                .setUserAgent("Mozilla/5.0 (Linux; Android) TadioTV/2.5")
                 .setConnectTimeoutMs(15000)
                 .setReadTimeoutMs(20000)
                 .setAllowCrossProtocolRedirects(true);
@@ -852,13 +881,6 @@ public class MainActivity extends AppCompatActivity {
             }
         });
 
-        findViewById(R.id.btnShare).setOnClickListener(new View.OnClickListener() {
-            @Override
-            public void onClick(View v) {
-                shareChannel();
-            }
-        });
-
         findViewById(R.id.btnPrev).setOnClickListener(new View.OnClickListener() {
             @Override
             public void onClick(View v) {
@@ -935,7 +957,7 @@ public class MainActivity extends AppCompatActivity {
 
     private void refreshNow() {
         toast(R.string.refreshing);
-        new Thread(new Runnable() {
+        ioPool.execute(new Runnable() {
             @Override
             public void run() {
                 final boolean ok = ChannelStore.refreshAll(MainActivity.this);
@@ -951,7 +973,7 @@ public class MainActivity extends AppCompatActivity {
                     }
                 });
             }
-        }).start();
+        });
     }
 
     private void openEpg() {
@@ -1010,24 +1032,12 @@ public class MainActivity extends AppCompatActivity {
         sb.append(getString(R.string.info_epg)).append(' ')
                 .append(current.epgId == null || current.epgId.length() == 0
                         ? getString(R.string.no_epg_short) : current.epgId).append('\n');
-        sb.append(getString(R.string.info_source)).append('\n').append(current.url).append("\n\n");
         sb.append(getString(R.string.info_hint));
         new AlertDialog.Builder(this)
                 .setTitle(current.name)
                 .setMessage(sb.toString())
                 .setPositiveButton(R.string.ok, null)
                 .show();
-    }
-
-    private void shareChannel() {
-        if (current == null) {
-            return;
-        }
-        Intent intent = new Intent(Intent.ACTION_SEND);
-        intent.setType("text/plain");
-        intent.putExtra(Intent.EXTRA_SUBJECT, current.name);
-        intent.putExtra(Intent.EXTRA_TEXT, current.name + "\n" + current.url);
-        startActivity(Intent.createChooser(intent, getString(R.string.share_title)));
     }
 
     private void showChannelPicker() {

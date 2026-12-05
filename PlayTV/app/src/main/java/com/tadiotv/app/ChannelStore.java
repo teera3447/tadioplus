@@ -18,8 +18,8 @@ import java.util.zip.GZIPInputStream;
 
 /**
  * โหลด/แคชเพลย์ลิสต์ช่อง และผังรายการ EPG
- * - โหลดจากเน็ตทุกครั้งที่สั่งรีเฟรช แล้วเก็บไฟล์สำรองไว้ในหน่วยความจำเครื่อง
- * - ถ้าเน็ตใช้ไม่ได้ จะใช้ไฟล์ที่แคชไว้ (หรือไฟล์ตัวอย่างที่แนบมากับแอปในครั้งแรก)
+ * - รองรับ ETag (If-None-Match) ลดการดาวน์โหลดซ้ำเมื่อข้อมูลยังไม่เปลี่ยน
+ * - เขียนลงไฟล์ชั่วคราวก่อนย้ายทับแบบปลอดภัย ไม่ลบไฟล์เก่าทิ้งก่อนโหลดสำเร็จ
  */
 public class ChannelStore {
 
@@ -57,59 +57,121 @@ public class ChannelStore {
         return c.getSharedPreferences(PREF, Context.MODE_PRIVATE);
     }
 
-    /** ดาวน์โหลดไฟล์ (รองรับ gzip) ลงไฟล์ปลายทาง คืนค่า true เมื่อสำเร็จ */
     public static boolean downloadTo(String url, File dest) {
-        HttpURLConnection conn = null;
+        return downloadTo(null, url, dest);
+    }
+
+    /** ดาวน์โหลดไฟล์ (รองรับ gzip, Redirect ข้ามโปรโตคอล และ ETag) */
+    public static boolean downloadTo(Context ctx, String startUrl, File dest) {
+        String currentUrl = startUrl;
+        String etagKey = "etag_" + dest.getName();
+        String savedEtag = (ctx != null && dest.exists()) ? prefs(ctx).getString(etagKey, null) : null;
+
+        for (int redirects = 0; redirects < 4; redirects++) {
+            HttpURLConnection conn = null;
+            InputStream in = null;
+            OutputStream out = null;
+            File tmp = new File(dest.getAbsolutePath() + ".tmp");
+            try {
+                conn = (HttpURLConnection) new URL(currentUrl).openConnection();
+                conn.setConnectTimeout(12000);
+                conn.setReadTimeout(30000);
+                conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TadioTV/2.5");
+                conn.setRequestProperty("Accept-Encoding", "gzip");
+                if (savedEtag != null && savedEtag.length() > 0) {
+                    conn.setRequestProperty("If-None-Match", savedEtag);
+                }
+                conn.setInstanceFollowRedirects(false);
+
+                int code = conn.getResponseCode();
+                if (code == HttpURLConnection.HTTP_NOT_MODIFIED) {
+                    return true;
+                }
+                if (code == HttpURLConnection.HTTP_MOVED_PERM
+                        || code == HttpURLConnection.HTTP_MOVED_TEMP
+                        || code == 307 || code == 308) {
+                    String loc = conn.getHeaderField("Location");
+                    if (loc == null || loc.length() == 0) {
+                        return false;
+                    }
+                    currentUrl = new URL(new URL(currentUrl), loc).toString();
+                    continue;
+                }
+                if (code < 200 || code >= 300) {
+                    return false;
+                }
+
+                String newEtag = conn.getHeaderField("ETag");
+                in = conn.getInputStream();
+                String enc = conn.getContentEncoding();
+                if (enc != null && enc.toLowerCase().contains("gzip")) {
+                    in = new GZIPInputStream(in);
+                }
+                out = new FileOutputStream(tmp);
+                byte[] buf = new byte[16384];
+                int n;
+                while ((n = in.read(buf)) > 0) {
+                    out.write(buf, 0, n);
+                }
+                out.flush();
+                out.close();
+                out = null;
+                in.close();
+                in = null;
+
+                if (tmp.length() < 64) {
+                    tmp.delete();
+                    return false;
+                }
+                if (!replaceFile(tmp, dest)) {
+                    tmp.delete();
+                    return false;
+                }
+                if (ctx != null && newEtag != null && newEtag.length() > 0) {
+                    prefs(ctx).edit().putString(etagKey, newEtag).apply();
+                }
+                return true;
+            } catch (Throwable t) {
+                if (tmp.exists()) {
+                    tmp.delete();
+                }
+                return false;
+            } finally {
+                close(out);
+                close(in);
+                if (conn != null) {
+                    conn.disconnect();
+                }
+            }
+        }
+        return false;
+    }
+
+    private static boolean replaceFile(File src, File dest) {
+        if (src.renameTo(dest)) {
+            return true;
+        }
+        if (dest.exists() && dest.delete() && src.renameTo(dest)) {
+            return true;
+        }
         InputStream in = null;
         OutputStream out = null;
-        File tmp = new File(dest.getAbsolutePath() + ".tmp");
         try {
-            conn = (HttpURLConnection) new URL(url).openConnection();
-            conn.setConnectTimeout(15000);
-            conn.setReadTimeout(45000);
-            conn.setRequestProperty("User-Agent", "Mozilla/5.0 (Linux; Android) TadioTV/2.0");
-            conn.setRequestProperty("Accept-Encoding", "gzip");
-            conn.setInstanceFollowRedirects(true);
-            int code = conn.getResponseCode();
-            if (code < 200 || code >= 300) {
-                return false;
-            }
-            in = conn.getInputStream();
-            String enc = conn.getContentEncoding();
-            if (enc != null && enc.toLowerCase().contains("gzip")) {
-                in = new GZIPInputStream(in);
-            }
-            out = new FileOutputStream(tmp);
+            in = new FileInputStream(src);
+            out = new FileOutputStream(dest);
             byte[] buf = new byte[16384];
             int n;
             while ((n = in.read(buf)) > 0) {
                 out.write(buf, 0, n);
             }
             out.flush();
-            out.close();
-            out = null;
-            in.close();
-            in = null;
-            if (tmp.length() < 64) {
-                tmp.delete();
-                return false;
-            }
-            if (dest.exists() && !dest.delete()) {
-                tmp.delete();
-                return false;
-            }
-            return tmp.renameTo(dest);
+            return true;
         } catch (Throwable t) {
-            if (tmp.exists()) {
-                tmp.delete();
-            }
             return false;
         } finally {
             close(out);
             close(in);
-            if (conn != null) {
-                conn.disconnect();
-            }
+            src.delete();
         }
     }
 
@@ -144,79 +206,79 @@ public class ChannelStore {
     public static List<Channel> loadChannels(Context c, boolean force) {
         File f = playlistFile(c);
         if (force || !f.exists()) {
-            if (downloadTo(PLAYLIST_URL, f)) {
+            if (downloadTo(c, PLAYLIST_URL, f)) {
                 prefs(c).edit().putLong(KEY_PLAYLIST_TIME, System.currentTimeMillis()).apply();
             }
         }
         if (!f.exists()) {
             copyAsset(c, "tadio1.m3u", f);
         }
+        InputStream in = null;
         try {
-            InputStream in = new FileInputStream(f);
-            List<Channel> list = M3uParser.parse(in);
-            in.close();
-            return list;
+            in = new FileInputStream(f);
+            return M3uParser.parse(in);
         } catch (Throwable t) {
             return new ArrayList<Channel>();
+        } finally {
+            close(in);
         }
     }
 
-    /** ดึงรายการสถานีวิทยุใหม่จาก GitHub ลงแคช คืนค่า true เมื่อดึงสำเร็จ */
     public static boolean refreshRadio(Context c) {
-        return downloadTo(RADIO_URL, radioFile(c));
+        return downloadTo(c, RADIO_URL, radioFile(c));
     }
 
-    /** โหลดรายการสถานีวิทยุ (แคชในเครื่อง ถ้าไม่มีเน็ตใช้ไฟล์ที่แนบมากับแอป) */
     public static List<Channel> loadRadio(Context c, boolean force) {
         File f = radioFile(c);
         if (force || !f.exists()) {
-            downloadTo(RADIO_URL, f);
+            downloadTo(c, RADIO_URL, f);
         }
         if (!f.exists()) {
             copyAsset(c, "tadio_radio1.m3u", f);
         }
+        InputStream in = null;
         try {
-            InputStream in = new FileInputStream(f);
-            List<Channel> list = M3uParser.parse(in);
-            in.close();
-            return list;
+            in = new FileInputStream(f);
+            return M3uParser.parse(in);
         } catch (Throwable t) {
             return new ArrayList<Channel>();
+        } finally {
+            close(in);
         }
     }
 
     public static Map<String, List<EpgProgram>> loadEpg(Context c, boolean force) {
         File f = epgFile(c);
         if (force || !f.exists()) {
-            if (downloadTo(EPG_URL, f)) {
+            if (downloadTo(c, EPG_URL, f)) {
                 prefs(c).edit().putLong(KEY_EPG_TIME, System.currentTimeMillis()).apply();
             }
         }
         if (!f.exists()) {
             copyAsset(c, "epg_fallback.xml", f);
         }
+        InputStream in = null;
         try {
-            InputStream in = new FileInputStream(f);
+            in = new FileInputStream(f);
             long now = System.currentTimeMillis();
-            Map<String, List<EpgProgram>> map = EpgParser.parse(in, now - 6L * 3600 * 1000, now + 48L * 3600 * 1000);
-            in.close();
-            return map;
+            return EpgParser.parse(in, now - 6L * 3600 * 1000, now + 48L * 3600 * 1000);
         } catch (Throwable t) {
             return new HashMap<String, List<EpgProgram>>();
+        } finally {
+            close(in);
         }
     }
 
-    /** โหลดทั้งช่องและผังรายการ ใช้จากงานเบื้องหลัง (WorkManager) */
     public static boolean refreshAll(Context c) {
-        boolean ok = downloadTo(PLAYLIST_URL, playlistFile(c));
+        boolean ok = downloadTo(c, PLAYLIST_URL, playlistFile(c));
         if (ok) {
             prefs(c).edit().putLong(KEY_PLAYLIST_TIME, System.currentTimeMillis()).apply();
         }
-        boolean ok2 = downloadTo(EPG_URL, epgFile(c));
+        boolean ok2 = downloadTo(c, EPG_URL, epgFile(c));
         if (ok2) {
             prefs(c).edit().putLong(KEY_EPG_TIME, System.currentTimeMillis()).apply();
         }
-        boolean ok3 = downloadTo(RADIO_URL, radioFile(c));
+        boolean ok3 = downloadTo(c, RADIO_URL, radioFile(c));
         return ok || ok2 || ok3;
     }
 }

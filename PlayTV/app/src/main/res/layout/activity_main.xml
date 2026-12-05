@@ -270,13 +270,7 @@
                 android:id="@+id/btnInfo"
                 style="@style/IconBtn"
                 android:text="i" />
-
-            <TextView
-                android:id="@+id/btnShare"
-                style="@style/IconBtn"
-                android:text="↗" />
-
-            <TextView
+<TextView
                 android:id="@+id/btnFavIcon"
                 style="@style/IconBtn"
                 android:text="♡" />
