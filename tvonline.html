@@ -3,106 +3,469 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Tadio+ TV</title>
+<title>Tadio+ TV - ดูทีวีออนไลน์ 24 ชั่วโมง</title>
 <link rel="preconnect" href="https://iptv.tadioplus.workers.dev" crossorigin>
 <link rel="preconnect" href="https://vjs.zencdn.net" crossorigin>
+<link rel="preconnect" href="https://unpkg.com" crossorigin>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://cdnjs.cloudflare.com" crossorigin>
 <link rel="stylesheet" href="https://vjs.zencdn.net/8.10.0/video-js.css">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
-<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#f8f9fa;--panel:#fff;--primary:#ff4757;--text:#333;--border:#eee;--icon:#555;--hover:#f1f3f5}
-body.dark-mode{--bg:#121212;--panel:#1e1e1e;--text:#eee;--border:#333;--icon:#aaa;--hover:#2a2a2a}
+:root{
+  --bg:#f4f6f9;
+  --panel:#ffffff;
+  --panel-alt:#f8fafc;
+  --primary:#ff4757;
+  --primary-soft:rgba(255,71,87,.12);
+  --text:#1e293b;
+  --muted:#64748b;
+  --border:#e2e8f0;
+  --hover:#f1f5f9;
+}
+body.dark-mode{
+  --bg:#0f1115;
+  --panel:#171a21;
+  --panel-alt:#1e222b;
+  --primary:#ff4757;
+  --primary-soft:rgba(255,71,87,.18);
+  --text:#f1f5f9;
+  --muted:#94a3b8;
+  --border:#2a2f3a;
+  --hover:#232834;
+}
 *,*::before,*::after{box-sizing:border-box}
-body{margin:0;font-family:'Kanit',system-ui,sans-serif;background:var(--bg);color:var(--text);height:100vh;display:flex;flex-direction:column;overflow:hidden}
-header{padding:0 20px;background:var(--panel);display:flex;align-items:center;justify-content:space-between;border-bottom:1px solid var(--border);height:60px;flex-shrink:0;z-index:10}
-.logo{font-weight:600;font-size:22px;color:var(--primary);display:flex;align-items:center;gap:10px}
-.btn-theme,.btn-back{cursor:pointer;border:1px solid var(--border);background:var(--panel);color:var(--text);border-radius:20px;padding:8px 16px;font:inherit;font-size:14px;display:flex;align-items:center;gap:8px;text-decoration:none}
-.btn-theme:hover,.btn-back:hover{background:var(--hover)}
-#app{display:flex;flex:1;overflow:hidden}
-#player-wrapper{flex:1;background:#000;position:relative}
+body{
+  margin:0;
+  font-family:'Kanit',system-ui,sans-serif;
+  background:var(--bg);
+  color:var(--text);
+  height:100vh;
+  display:flex;
+  flex-direction:column;
+  overflow:hidden;
+}
+
+header{
+  padding:0 16px;
+  background:var(--panel);
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  border-bottom:1px solid var(--border);
+  height:58px;
+  flex-shrink:0;
+  z-index:30;
+  gap:12px;
+}
+.header-left,.header-right{display:flex;align-items:center;gap:10px}
+.logo{
+  font-weight:600;
+  font-size:20px;
+  color:var(--primary);
+  display:flex;
+  align-items:center;
+  gap:8px;
+  white-space:nowrap;
+}
+.btn-pill{
+  cursor:pointer;
+  border:1px solid var(--border);
+  background:var(--panel-alt);
+  color:var(--text);
+  border-radius:999px;
+  padding:7px 14px;
+  font:inherit;
+  font-size:13px;
+  font-weight:500;
+  display:inline-flex;
+  align-items:center;
+  gap:7px;
+  text-decoration:none;
+  transition:background-color .18s,border-color .18s;
+  min-height:36px;
+}
+.btn-pill:hover{background:var(--hover);border-color:var(--muted)}
+.btn-pill.is-active{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}
+
+#app{display:flex;flex:1;overflow:hidden;min-height:0}
+#stage{
+  flex:1;
+  display:flex;
+  flex-direction:column;
+  background:#000;
+  min-width:0;
+  overflow:hidden;
+}
+#player-wrapper{
+  flex:1;
+  position:relative;
+  background:#000;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  min-height:0;
+}
 .video-js{width:100%!important;height:100%!important}
-.status-bar{padding:12px 20px;background:var(--bg);font-size:14px;border-bottom:1px solid var(--border);flex-shrink:0;display:flex;align-items:center;gap:10px}
-#sidebar{width:350px;background:var(--panel);display:flex;flex-direction:column;border-left:1px solid var(--border)}
-.search-box{padding:20px 15px;border-bottom:1px solid var(--border);display:flex;flex-direction:column;gap:15px}
-.input-group{position:relative}
-.input-group i{position:absolute;left:15px;top:50%;transform:translateY(-50%);color:var(--icon);pointer-events:none}
-.search-box input,.search-box select{width:100%;padding:12px 15px;border-radius:25px;border:1px solid var(--border);background:var(--bg);color:var(--text);outline:none;font:inherit;font-size:14px}
-.search-box input{padding-left:45px}
-#channel-list{flex:1;overflow-y:auto;padding:15px}
-.channel-item{padding:10px 15px;margin-bottom:10px;border-radius:15px;cursor:pointer;display:flex;align-items:center;gap:15px;border:1px solid var(--border);background:var(--panel);content-visibility:auto;contain-intrinsic-size:0 72px}
-.channel-item:hover{border-color:var(--primary)}
-.channel-item.is-active{background:var(--primary);color:#fff;border-color:var(--primary)}
-.channel-item img{width:50px;height:50px;object-fit:contain;background:#fff;border-radius:10px;padding:5px;flex-shrink:0}
+
+.player-overlay{
+  position:absolute;
+  inset:0;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  text-align:center;
+  padding:24px;
+  background:radial-gradient(circle at center,#1c202a 0%,#0b0d12 100%);
+  color:#e2e8f0;
+  z-index:5;
+  gap:12px;
+}
+.player-overlay.hidden{display:none}
+.player-overlay i.hero-icon{font-size:48px;color:var(--primary);opacity:.9}
+.player-overlay h2{margin:0;font-size:20px;font-weight:500}
+.player-overlay p{margin:0;font-size:14px;color:#94a3b8;max-width:400px}
+.btn-retry{
+  margin-top:6px;
+  padding:10px 22px;
+  border-radius:999px;
+  border:none;
+  background:var(--primary);
+  color:#fff;
+  font:inherit;
+  font-size:14px;
+  font-weight:500;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:8px;
+}
+.btn-retry:hover{filter:brightness(1.1)}
+
+body.theater-mode #sidebar{display:none}
+
+#sidebar{
+  width:380px;
+  background:var(--panel);
+  display:flex;
+  flex-direction:column;
+  border-left:1px solid var(--border);
+  min-height:0;
+  contain:layout style;
+}
+.status-bar{
+  padding:10px 16px;
+  background:var(--panel-alt);
+  font-size:13px;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:8px;
+}
+.status-text{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.view-toggle{display:flex;gap:4px}
+.view-btn{
+  border:1px solid var(--border);
+  background:var(--panel);
+  color:var(--muted);
+  width:30px;
+  height:30px;
+  border-radius:8px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+}
+.view-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
+
+.controls-area{
+  padding:12px 14px;
+  border-bottom:1px solid var(--border);
+  display:flex;
+  flex-direction:column;
+  gap:10px;
+  flex-shrink:0;
+}
+.input-group{position:relative;display:flex;align-items:center}
+.input-group i.search-icon{position:absolute;left:14px;color:var(--muted);pointer-events:none;font-size:14px}
+.controls-area input{
+  width:100%;
+  padding:10px 36px 10px 38px;
+  border-radius:12px;
+  border:1px solid var(--border);
+  background:var(--panel-alt);
+  color:var(--text);
+  outline:none;
+  font:inherit;
+  font-size:14px;
+}
+.controls-area input:focus{border-color:var(--primary)}
+.btn-clear{
+  position:absolute;
+  right:10px;
+  background:none;
+  border:none;
+  color:var(--muted);
+  cursor:pointer;
+  padding:4px;
+  display:none;
+}
+.btn-clear.visible{display:block}
+
+.cat-chips{
+  display:flex;
+  gap:6px;
+  overflow-x:auto;
+  padding-bottom:2px;
+  scrollbar-width:none;
+}
+.cat-chips::-webkit-scrollbar{display:none}
+.chip{
+  border:1px solid var(--border);
+  background:var(--panel-alt);
+  color:var(--text);
+  padding:5px 12px;
+  border-radius:999px;
+  font:inherit;
+  font-size:12px;
+  white-space:nowrap;
+  cursor:pointer;
+}
+.chip:hover{border-color:var(--primary)}
+.chip.active{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:500}
+
+#channel-list{
+  flex:1;
+  overflow-y:auto;
+  padding:12px;
+  display:flex;
+  flex-direction:column;
+  gap:8px;
+}
+#channel-list.grid-view{
+  display:grid;
+  grid-template-columns:repeat(2,1fr);
+  gap:10px;
+  align-content:start;
+}
+.channel-item{
+  padding:10px 12px;
+  border-radius:14px;
+  cursor:pointer;
+  display:flex;
+  align-items:center;
+  gap:12px;
+  border:1px solid var(--border);
+  background:var(--panel);
+  content-visibility:auto;
+  contain:layout style paint;
+  contain-intrinsic-size:0 68px;
+  position:relative;
+}
+.channel-item:hover{border-color:var(--primary);background:var(--hover)}
+.channel-item.is-active{
+  background:var(--primary);
+  color:#fff;
+  border-color:var(--primary);
+}
+.ch-num{
+  font-size:11px;
+  font-weight:600;
+  min-width:24px;
+  height:22px;
+  padding:0 5px;
+  border-radius:6px;
+  background:var(--panel-alt);
+  color:var(--muted);
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
+  flex-shrink:0;
+}
+.channel-item.is-active .ch-num{background:rgba(255,255,255,.22);color:#fff}
+.channel-item img{
+  width:46px;
+  height:46px;
+  object-fit:contain;
+  background:#fff;
+  border-radius:10px;
+  padding:4px;
+  flex-shrink:0;
+}
 .channel-info{display:flex;flex-direction:column;flex:1;min-width:0}
-.channel-name{font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.channel-category{font-size:11px;color:var(--icon);margin-top:2px}
-.channel-item.is-active .channel-category{color:rgba(255,255,255,.8)}
-@media(max-width:850px){
-  body{overflow-y:auto;height:auto}
-  #app{flex-direction:column}
-  #player-wrapper{height:56.25vw;min-height:230px;flex:none;position:sticky;top:60px;z-index:100}
-  #sidebar{width:100%;border:none}
+.channel-name{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.channel-category{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.channel-item.is-active .channel-category{color:rgba(255,255,255,.85)}
+.btn-ch-fav{
+  background:none;
+  border:none;
+  color:var(--muted);
+  cursor:pointer;
+  padding:6px;
+  font-size:14px;
+  border-radius:8px;
+  flex-shrink:0;
+}
+.btn-ch-fav:hover,.btn-ch-fav.active{color:#f59e0b}
+.channel-item.is-active .btn-ch-fav{color:rgba(255,255,255,.8)}
+.channel-item.is-active .btn-ch-fav.active{color:#fde047}
+
+#channel-list.grid-view .channel-item{
+  flex-direction:column;
+  text-align:center;
+  padding:14px 10px;
+  gap:8px;
+  contain-intrinsic-size:0 124px;
+}
+#channel-list.grid-view .ch-num{position:absolute;top:8px;left:8px}
+#channel-list.grid-view .btn-ch-fav{position:absolute;top:4px;right:4px}
+#channel-list.grid-view img{width:56px;height:56px}
+#channel-list.grid-view .channel-info{width:100%}
+
+.empty-state{
+  text-align:center;
+  padding:40px 20px;
+  color:var(--muted);
+  font-size:14px;
+  grid-column:1 / -1;
+}
+
+@media(max-width:900px){
+  body{overflow-y:auto;height:auto;min-height:100vh}
+  #app{flex-direction:column;overflow:visible}
+  #stage{position:sticky;top:58px;z-index:20}
+  #player-wrapper{height:56.25vw;min-height:210px;max-height:55vh;flex:none}
+  #sidebar{width:100%;border-left:none;border-top:1px solid var(--border);flex:none}
+  #channel-list{overflow-y:visible;max-height:none}
+  .btn-theater{display:none}
+  .btn-pill span{display:none}
 }
 </style>
 </head>
 <body>
 <header>
-  <a href="https://tadioplus.vercel.app/" class="btn-back"><i class="fa-solid fa-arrow-left"></i><span>หน้าหลัก</span></a>
-  <div class="logo"><i class="fa-solid fa-tv"></i> Tadio+ TV</div>
-  <button class="btn-theme" id="theme-btn"><i class="fa-solid fa-moon"></i><span>สลับธีม</span></button>
+  <div class="header-left">
+    <a href="https://tadioplus.vercel.app/" class="btn-pill" title="กลับหน้าหลัก">
+      <i class="fa-solid fa-arrow-left"></i><span>หน้าหลัก</span>
+    </a>
+    <div class="logo"><i class="fa-solid fa-tv"></i> Tadio+ TV</div>
+  </div>
+  <div class="header-right">
+    <button class="btn-pill btn-theater" id="theater-btn" title="โหมดโรงภาพยนตร์ (ซ่อนรายการช่อง)">
+      <i class="fa-solid fa-expand"></i><span>เต็มจอเว็บ</span>
+    </button>
+    <button class="btn-pill" id="theme-btn" title="สลับธีม">
+      <i class="fa-solid fa-moon"></i><span>สลับธีม</span>
+    </button>
+  </div>
 </header>
+
 <div id="app">
-  <div id="player-wrapper">
-    <video id="tv-player" class="video-js vjs-theme-fantasy" controls playsinline preload="metadata"></video>
-  </div>
-  <div id="sidebar">
-    <div class="status-bar" id="status"><i class="fa-solid fa-spinner fa-spin"></i> กำลังเตรียมความพร้อม...</div>
-    <div class="search-box">
-      <div class="input-group">
-        <i class="fa-solid fa-magnifying-glass"></i>
-        <input type="text" id="search" placeholder="ค้นหาชื่อช่องรายการ..." autocomplete="off">
+  <div id="stage">
+    <div id="player-wrapper">
+      <video id="tv-player" class="video-js vjs-theme-fantasy" controls playsinline preload="none"></video>
+      <div class="player-overlay" id="player-overlay">
+        <i class="fa-solid fa-tv hero-icon"></i>
+        <h2 id="overlay-title">เลือกช่องทีวีที่ต้องการรับชม</h2>
+        <p id="overlay-desc">รองรับการกดปุ่มลูกศรขึ้น/ลงเพื่อเปลี่ยนช่อง และค้นหาช่องได้ทันที</p>
+        <button class="btn-retry hidden" id="overlay-retry"><i class="fa-solid fa-rotate-right"></i> ลองเชื่อมต่อใหม่</button>
       </div>
-      <select id="category"><option value="all">ทุกหมวดหมู่</option></select>
     </div>
-    <div id="channel-list"></div>
   </div>
+
+  <aside id="sidebar">
+    <div class="status-bar">
+      <div class="status-text" id="status"><i class="fa-solid fa-spinner fa-spin"></i> กำลังเตรียมความพร้อม...</div>
+      <div class="view-toggle" role="group" aria-label="รูปแบบการแสดงผล">
+        <button class="view-btn active" id="view-list" title="มุมมองรายการ"><i class="fa-solid fa-list"></i></button>
+        <button class="view-btn" id="view-grid" title="มุมมองตาราง"><i class="fa-solid fa-grip"></i></button>
+      </div>
+    </div>
+
+    <div class="controls-area">
+      <div class="input-group">
+        <i class="fa-solid fa-magnifying-glass search-icon"></i>
+        <input type="text" id="search" placeholder="ค้นหาชื่อช่อง หรือเลขช่อง (กด /)" autocomplete="off">
+        <button class="btn-clear" id="search-clear" title="ล้างคำค้นหา"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="cat-chips" id="cat-chips"></div>
+    </div>
+
+    <div id="channel-list"></div>
+  </aside>
 </div>
 
-<script src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
-<script src="https://unpkg.com/videojs-hls-quality-selector@2.0.0/dist/videojs-hls-quality-selector.min.js"></script>
+<script defer src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
+<script defer src="https://unpkg.com/videojs-hls-quality-selector@2.0.0/dist/videojs-hls-quality-selector.min.js"></script>
 <script>
-(() => {
+document.addEventListener("DOMContentLoaded", () => {
   const WORKER = "https://iptv.tadioplus.workers.dev";
   const CACHE_KEY = "tadioplus_tv_cache_v3";
   const THEME_KEY = "tadioplus_theme";
-  const BATCH = 60;
+  const FAV_KEY = "tadioplus_tv_favorites";
+  const RECENT_KEY = "tadioplus_tv_recent";
+  const VIEW_KEY = "tadioplus_tv_view";
+  const BATCH = 45;
   const FALLBACK_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><rect width="50" height="50" rx="10" fill="#ddd"/><text x="25" y="31" font-size="12" text-anchor="middle" fill="#666">TV</text></svg>'
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><rect width="50" height="50" rx="10" fill="#e2e8f0"/><text x="25" y="30" font-size="13" text-anchor="middle" fill="#64748b">TV</text></svg>'
   );
 
   const $ = id => document.getElementById(id);
-  const statusEl = $("status"), listEl = $("channel-list"), searchEl = $("search"), catEl = $("category"), themeBtn = $("theme-btn");
+  const statusEl = $("status"), listEl = $("channel-list"), searchEl = $("search"),
+        clearBtn = $("search-clear"), chipsEl = $("cat-chips"), themeBtn = $("theme-btn"),
+        theaterBtn = $("theater-btn"), overlayEl = $("player-overlay"),
+        overlayTitle = $("overlay-title"), overlayDesc = $("overlay-desc"),
+        overlayRetry = $("overlay-retry"), viewListBtn = $("view-list"), viewGridBtn = $("view-grid");
 
-  let channels = [];   // [{name, url, logo, group, key}]
+  let channels = [];
+  let channelMap = new Map();
   let visible = [];
   let renderToken = 0;
   let lastText = null;
   let player = null;
+  let currentCat = "all";
+  let currentChannel = null;
+  let activeEl = null;
+  let zapTimer = null;
+  let retryCount = 0;
+  let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
+  let recents = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
 
-  // ---------- Theme ----------
+  // ---------- Theme & View ----------
   function applyTheme(dark) {
     document.body.classList.toggle("dark-mode", dark);
     themeBtn.firstElementChild.className = dark ? "fa-solid fa-sun" : "fa-solid fa-moon";
   }
-  applyTheme(localStorage.getItem(THEME_KEY) === "dark");
+  applyTheme((localStorage.getItem(THEME_KEY) || localStorage.getItem("theme")) === "dark");
   themeBtn.addEventListener("click", () => {
     const dark = !document.body.classList.contains("dark-mode");
     localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
+    localStorage.setItem("theme", dark ? "dark" : "light");
     applyTheme(dark);
   });
 
+  theaterBtn.addEventListener("click", () => {
+    const on = document.body.classList.toggle("theater-mode");
+    theaterBtn.classList.toggle("is-active", on);
+  });
+
+  function setView(mode) {
+    const isGrid = mode === "grid";
+    listEl.classList.toggle("grid-view", isGrid);
+    viewGridBtn.classList.toggle("active", isGrid);
+    viewListBtn.classList.toggle("active", !isGrid);
+    localStorage.setItem(VIEW_KEY, mode);
+  }
+  setView(localStorage.getItem(VIEW_KEY) || "list");
+  viewListBtn.addEventListener("click", () => setView("list"));
+  viewGridBtn.addEventListener("click", () => setView("grid"));
+
   // ---------- Player ----------
-  // ตั้งค่าเพื่อลดแรมและลดการดาวน์โหลดที่เกินจำเป็น
   function getPlayer() {
     if (player) return player;
     player = videojs("tv-player", {
@@ -115,15 +478,33 @@ header{padding:0 20px;background:var(--panel);display:flex;align-items:center;ju
           overrideNative: true,
           limitRenditionByPlayerDimensions: true,
           useDevicePixelRatio: false,
-          bandwidth: 4000000,
-          maxBufferLength: 20,   // วินาที: ไม่เก็บ segment มากเกินไป ประหยัดแรม
-          maxMaxBufferLength: 30
+          bandwidth: 3500000,
+          maxBufferLength: 16,
+          maxMaxBufferLength: 24,
+          backBufferLength: 12
         }
       }
     });
     if (typeof player.hlsQualitySelector === "function") {
       player.hlsQualitySelector({ displayCurrentQuality: true });
     }
+    player.on("playing", () => {
+      retryCount = 0;
+      overlayEl.classList.add("hidden");
+    });
+    player.on("error", () => {
+      if (currentChannel && retryCount < 1) {
+        retryCount++;
+        setTimeout(() => startStream(currentChannel), 1200);
+        return;
+      }
+      overlayEl.classList.remove("hidden");
+      overlayTitle.textContent = "ไม่สามารถเชื่อมต่อสัญญาณช่องนี้ได้";
+      overlayDesc.textContent = currentChannel
+        ? `ช่อง "${currentChannel.name}" อาจกำลังปรับปรุงหรือสัญญาณขาดหาย`
+        : "กรุณาลองใหม่อีกครั้ง";
+      overlayRetry.classList.remove("hidden");
+    });
     return player;
   }
 
@@ -145,8 +526,9 @@ header{padding:0 20px;background:var(--panel);display:flex;align-items:center;ju
         parse(text);
       }
     } catch (e) {
-      console.error(e);
-      if (!cached) statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#e74c3c"></i> เกิดข้อผิดพลาดในการโหลดข้อมูล';
+      if (!cached) {
+        statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#e74c3c"></i> โหลดข้อมูลช่องไม่สำเร็จ';
+      }
     }
   }
 
@@ -156,6 +538,11 @@ header{padding:0 20px;background:var(--panel);display:flex;align-items:center;ju
     const lines = text.split(/\r?\n/);
     const groups = new Set();
     const out = [];
+    const map = new Map();
+    const logoRe = /tvg-logo="([^"]+)"/;
+    const chnoRe = /(?:tvg-chno|ch-number)="([^"]+)"/;
+    const grpRe = /group-title="([^"]+)"/;
+
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
       if (!line.startsWith("#EXTINF:")) continue;
@@ -163,43 +550,120 @@ header{padding:0 20px;background:var(--panel);display:flex;align-items:center;ju
       if (!url.startsWith("http")) continue;
       const comma = line.indexOf(",");
       const name = comma > -1 ? line.slice(comma + 1).trim() : "ไม่ทราบชื่อช่อง";
-      const logo = (line.match(/tvg-logo="([^"]+)"/) || [])[1] || "";
-      const group = ((line.match(/group-title="([^"]+)"/) || [])[1] || "Other").split(",")[0].trim();
+      const logo = (line.match(logoRe) || [])[1] || "";
+      const num = (line.match(chnoRe) || [])[1] || "";
+      const group = ((line.match(grpRe) || [])[1] || "อื่นๆ").split(",")[0].trim();
       groups.add(group);
-      out.push({ name, url, logo, group, key: name.toLowerCase() });
+      const item = {
+        id: name + "|" + url,
+        num,
+        name,
+        url,
+        logo,
+        group,
+        key: `${num} ${name} ${group}`.toLowerCase()
+      };
+      out.push(item);
+      map.set(item.id, item);
     }
     channels = out;
-    fillCategories(groups);
+    channelMap = map;
+    buildChips(groups);
     applyFilter();
-    statusEl.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#2ecc71"></i> พร้อมรับชมทั้งหมด ${channels.length} ช่อง`;
+    statusEl.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#22c55e"></i> พร้อมรับชม ${channels.length} ช่อง`;
+
+    const paramCh = new URLSearchParams(location.search).get("ch");
+    if (paramCh && !currentChannel) {
+      const q = paramCh.toLowerCase();
+      const target = channels.find(c => c.name.toLowerCase() === q || c.num === paramCh);
+      if (target) play(target);
+    }
   }
 
-  function fillCategories(groups) {
-    const cur = catEl.value || "all";
+  function buildChips(groups) {
     const frag = document.createDocumentFragment();
-    const all = new Option("ทุกหมวดหมู่", "all");
-    frag.appendChild(all);
-    [...groups].sort().forEach(g => frag.appendChild(new Option(g, g)));
-    catEl.replaceChildren(frag);
-    catEl.value = cur;
+    const items = [
+      { id: "all", label: `ทั้งหมด (${channels.length})` },
+      { id: "__fav", label: "★ โปรด" },
+      { id: "__recent", label: "🕒 ล่าสุด" },
+      ...[...groups].sort().map(g => ({ id: g, label: g }))
+    ];
+    items.forEach(item => {
+      const btn = document.createElement("button");
+      btn.className = "chip" + (currentCat === item.id ? " active" : "");
+      btn.dataset.cat = item.id;
+      btn.textContent = item.label;
+      frag.appendChild(btn);
+    });
+    chipsEl.replaceChildren(frag);
+  }
+
+  chipsEl.addEventListener("click", e => {
+    const btn = e.target.closest(".chip");
+    if (!btn || btn.dataset.cat === currentCat) return;
+    currentCat = btn.dataset.cat;
+    chipsEl.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
+    applyFilter();
+  });
+
+  // ---------- Favorites & Recents ----------
+  function toggleFavorite(ch, itemEl) {
+    if (!ch) return;
+    if (favorites.has(ch.id)) favorites.delete(ch.id);
+    else favorites.add(ch.id);
+    localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]));
+    if (currentCat === "__fav") {
+      applyFilter();
+    } else if (itemEl) {
+      const btn = itemEl.querySelector(".btn-ch-fav");
+      if (btn) {
+        const fav = favorites.has(ch.id);
+        btn.classList.toggle("active", fav);
+        btn.innerHTML = fav ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>';
+      }
+    }
+  }
+
+  function addRecent(ch) {
+    recents = [ch.id, ...recents.filter(id => id !== ch.id)].slice(0, 12);
+    localStorage.setItem(RECENT_KEY, JSON.stringify(recents));
   }
 
   // ---------- Rendering ----------
   function renderList(items) {
     const token = ++renderToken;
     visible = items;
+    activeEl = null;
     listEl.replaceChildren();
-    let i = 0;
+    if (!items.length) {
+      const empty = document.createElement("div");
+      empty.className = "empty-state";
+      empty.innerHTML = '<i class="fa-solid fa-tv" style="font-size:28px;margin-bottom:8px;display:block;opacity:.5"></i>ไม่พบช่องรายการที่ตรงกับเงื่อนไข';
+      listEl.appendChild(empty);
+      return;
+    }
 
+    let i = 0;
     function batch() {
       if (token !== renderToken) return;
       const frag = document.createDocumentFragment();
       const end = Math.min(i + BATCH, items.length);
       for (; i < end; i++) {
         const ch = items[i];
+        const isActive = currentChannel && currentChannel.id === ch.id;
+        const isFav = favorites.has(ch.id);
+
         const div = document.createElement("div");
-        div.className = "channel-item";
+        div.className = "channel-item" + (isActive ? " is-active" : "");
         div.dataset.index = i;
+        if (isActive) activeEl = div;
+
+        if (ch.num) {
+          const numBadge = document.createElement("span");
+          numBadge.className = "ch-num";
+          numBadge.textContent = ch.num;
+          div.appendChild(numBadge);
+        }
 
         const img = document.createElement("img");
         img.loading = "lazy";
@@ -216,9 +680,14 @@ header{padding:0 20px;background:var(--panel);display:flex;align-items:center;ju
         const cat = document.createElement("span");
         cat.className = "channel-category";
         cat.textContent = ch.group;
-
         info.append(name, cat);
-        div.append(img, info);
+
+        const favBtn = document.createElement("button");
+        favBtn.className = "btn-ch-fav" + (isFav ? " active" : "");
+        favBtn.title = "ปักหมุดช่องโปรด";
+        favBtn.innerHTML = isFav ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>';
+
+        div.append(img, info, favBtn);
         frag.appendChild(div);
       }
       listEl.appendChild(frag);
@@ -231,43 +700,121 @@ header{padding:0 20px;background:var(--panel);display:flex;align-items:center;ju
     const item = e.target.closest(".channel-item");
     if (!item) return;
     const ch = visible[+item.dataset.index];
-    if (ch) play(ch, item);
+    if (!ch) return;
+    if (e.target.closest(".btn-ch-fav")) {
+      e.stopPropagation();
+      toggleFavorite(ch, item);
+    } else {
+      play(ch, item, false);
+    }
   });
 
   function applyFilter() {
     const kw = searchEl.value.trim().toLowerCase();
-    const cat = catEl.value;
-    renderList(channels.filter(ch => (cat === "all" || ch.group === cat) && ch.key.includes(kw)));
+    clearBtn.classList.toggle("visible", kw.length > 0);
+    let base = channels;
+    if (currentCat === "__fav") base = channels.filter(c => favorites.has(c.id));
+    else if (currentCat === "__recent") base = recents.map(id => channelMap.get(id)).filter(Boolean);
+    else if (currentCat !== "all") base = channels.filter(c => c.group === currentCat);
+    renderList(kw ? base.filter(ch => ch.key.includes(kw)) : base);
   }
 
   let searchTimer;
   searchEl.addEventListener("input", () => {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(applyFilter, 200);
+    searchTimer = setTimeout(applyFilter, 180);
   });
-  catEl.addEventListener("change", applyFilter);
+  clearBtn.addEventListener("click", () => {
+    searchEl.value = "";
+    applyFilter();
+    searchEl.focus();
+  });
 
-  // ---------- Playback ----------
-  function play(ch, el) {
+  // ---------- Playback (with Zapping Debounce) ----------
+  function startStream(ch) {
     const src = ch.url.startsWith("http://")
       ? `${WORKER}/?url=${encodeURIComponent(ch.url)}`
       : ch.url;
+    const p = getPlayer();
+    p.src({ src, type: "application/x-mpegURL" });
+    p.play().catch(() => {});
+  }
 
-    listEl.querySelectorAll(".is-active").forEach(n => n.classList.remove("is-active"));
-    el.classList.add("is-active");
+  function play(ch, el, debounceStream = false) {
+    currentChannel = ch;
+    retryCount = 0;
+    addRecent(ch);
+
+    if (activeEl) activeEl.classList.remove("is-active");
+    if (el) {
+      el.classList.add("is-active");
+      activeEl = el;
+    } else {
+      const idx = visible.findIndex(c => c.id === ch.id);
+      const targetEl = idx > -1 ? listEl.querySelector(`.channel-item[data-index="${idx}"]`) : null;
+      if (targetEl) {
+        targetEl.classList.add("is-active");
+        targetEl.scrollIntoView({ block: "nearest" });
+        activeEl = targetEl;
+      }
+    }
+
+    overlayEl.classList.add("hidden");
+    overlayRetry.classList.add("hidden");
 
     statusEl.innerHTML = '<i class="fa-solid fa-satellite-dish" style="color:var(--primary)"></i> กำลังเล่น: <b></b>';
     statusEl.querySelector("b").textContent = ch.name;
 
-    if (window.innerWidth < 850) window.scrollTo({ top: 0, behavior: "smooth" });
+    if (window.innerWidth <= 900 && !debounceStream) {
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
 
-    const p = getPlayer();
-    p.src({ src, type: "application/x-mpegURL" });
-    p.play().catch(err => console.log("Play blocked:", err));
+    clearTimeout(zapTimer);
+    if (debounceStream) {
+      zapTimer = setTimeout(() => startStream(ch), 240);
+    } else {
+      startStream(ch);
+    }
+
+    if ("mediaSession" in navigator) {
+      navigator.mediaSession.metadata = new MediaMetadata({
+        title: ch.name,
+        artist: "Tadio+ TV",
+        album: ch.group,
+        artwork: ch.logo ? [{ src: ch.logo }] : []
+      });
+      navigator.mediaSession.setActionHandler("previoustrack", () => zap(-1));
+      navigator.mediaSession.setActionHandler("nexttrack", () => zap(1));
+    }
   }
 
+  function zap(delta) {
+    if (!visible.length) return;
+    const idx = currentChannel ? visible.findIndex(c => c.id === currentChannel.id) : -1;
+    const nextIdx = idx === -1 ? 0 : (idx + delta + visible.length) % visible.length;
+    play(visible[nextIdx], null, true);
+  }
+
+  overlayRetry.addEventListener("click", () => { if (currentChannel) startStream(currentChannel); });
+
+  document.addEventListener("keydown", e => {
+    const tag = document.activeElement.tagName;
+    if (tag === "INPUT" || tag === "TEXTAREA") {
+      if (e.key === "Escape") document.activeElement.blur();
+      return;
+    }
+    if (e.key === "/") { e.preventDefault(); searchEl.focus(); }
+    else if (e.key === "ArrowUp") { e.preventDefault(); zap(-1); }
+    else if (e.key === "ArrowDown") { e.preventDefault(); zap(1); }
+    else if (e.key.toLowerCase() === "m" && player) { player.muted(!player.muted()); }
+    else if (e.key.toLowerCase() === "f" && player) {
+      if (player.isFullscreen()) player.exitFullscreen();
+      else player.requestFullscreen();
+    }
+  });
+
   loadPlaylist();
-})();
+});
 </script>
 </body>
 </html>
