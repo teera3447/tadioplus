@@ -2,7 +2,7 @@
 #EXTINF:-1 tvg-chno="1" ch-number="1" tvg-id="TRUTH TV 75.th" tvg-name="TRUTH TV 75" tvg-logo="https://img2.pic.in.th/v2h14.jpg" group-title="News", TRUTH TV 75
 https://lb1-live-mv.v2h-cdn.com/partner/mvtv_part/mvtv.m3u8
 #EXTINF:-1 tvg-chno="2" ch-number="2" tvg-id="NBT.th" tvg-name="NBT" tvg-logo="https://img1.pic.in.th/images/nbt2.png" group-title="Digital TV", NBT
-https://cdn-edge.iiptvcdn.com/live_event/smil:1180-0c9c-ad1f-4e5d-aa48.smil/playlist.m3u8?null
+https://cdn-edge.iiptvcdn.com/live_event/smil:f180-054a-38d7-ce66-f7cf.smil/playlist.m3u8
 https://live-us1.thaimomo.com/live-as/chNBT-2/playlist.m3u8
 #EXTINF:-1 tvg-chno="3" ch-number="3" tvg-id="TPBS.th" tvg-name="TPBS" tvg-logo="https://s3.dooflixlive.com/assets/images/tv/digital/thaipbs.png" group-title="Digital TV", TPBS
 https://thaipbs-ophctt.cdn.byteark.com/live/playlist_480p/index.m3u8
