@@ -22,6 +22,7 @@ import androidx.recyclerview.widget.RecyclerView;
 
 import com.google.android.exoplayer2.C;
 import com.google.android.exoplayer2.DefaultRenderersFactory;
+import com.google.android.exoplayer2.DefaultLoadControl;
 import com.google.android.exoplayer2.ExoPlayer;
 import com.google.android.exoplayer2.MediaItem;
 import com.google.android.exoplayer2.PlaybackException;
@@ -85,6 +86,9 @@ public class RadioActivity extends AppCompatActivity {
         @Override
         public void run() {
             if (player != null && current != null && !destroyed) {
+                if (current.kind == Channel.KIND_HLS) {
+                    player.seekToDefaultPosition();
+                }
                 player.prepare();
                 player.setPlayWhenReady(true);
             }
@@ -373,7 +377,13 @@ public class RadioActivity extends AppCompatActivity {
             }
         };
 
-        player = new ExoPlayer.Builder(this, renderers).build();
+        DefaultLoadControl loadControl = new DefaultLoadControl.Builder()
+                .setBufferDurationsMs(15000, 30000, 1000, 1500)
+                .setPrioritizeTimeOverSizeThresholds(true)
+                .build();
+        player = new ExoPlayer.Builder(this, renderers)
+                .setLoadControl(loadControl)
+                .build();
         player.setAudioAttributes(new AudioAttributes.Builder()
                 .setUsage(C.USAGE_MEDIA)
                 .setContentType(C.AUDIO_CONTENT_TYPE_MUSIC)
@@ -404,6 +414,7 @@ public class RadioActivity extends AppCompatActivity {
                 if (cause instanceof BehindLiveWindowException) {
                     player.seekToDefaultPosition();
                     player.prepare();
+                    player.setPlayWhenReady(true);
                     return;
                 }
                 if (retryCount < MAX_RETRY && current != null) {
@@ -430,7 +441,7 @@ public class RadioActivity extends AppCompatActivity {
 
     private DefaultHttpDataSource.Factory dataSource(Channel c) {
         DefaultHttpDataSource.Factory f = new DefaultHttpDataSource.Factory()
-                .setUserAgent("Mozilla/5.0 (Linux; Android) TadioTV/2.0")
+                .setUserAgent("Mozilla/5.0 (Linux; Android) TadioTV/2.5")
                 .setConnectTimeoutMs(15000)
                 .setReadTimeoutMs(20000)
                 .setAllowCrossProtocolRedirects(true);
