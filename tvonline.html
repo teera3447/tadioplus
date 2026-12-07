@@ -5,6 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tadio+ TV - ดูทีวีออนไลน์ 24 ชั่วโมง</title>
 <link rel="preconnect" href="https://iptv.tadioplus.workers.dev" crossorigin>
+<link rel="preconnect" href="https://iptv-tools.txdxxplus2.workers.dev" crossorigin>
 <link rel="preconnect" href="https://vjs.zencdn.net" crossorigin>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -144,6 +145,80 @@ header{
   gap:8px;
 }
 .btn-retry:hover{filter:brightness(1.1)}
+.btn-retry.hidden{display:none}
+
+/* ---------- EPG panel ---------- */
+.epg-panel{
+  flex-shrink:0;
+  background:var(--panel);
+  border-top:1px solid var(--border);
+  max-height:40vh;
+  display:flex;
+  flex-direction:column;
+  min-height:0;
+}
+.epg-head{
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+  gap:10px;
+  padding:10px 16px;
+  font-size:13px;
+  font-weight:500;
+  border-bottom:1px solid var(--border);
+  flex-shrink:0;
+}
+.epg-head .epg-title-label{display:flex;align-items:center;gap:8px;color:var(--text)}
+.epg-head .epg-updated{font-size:11px;color:var(--muted);white-space:nowrap}
+.epg-body{overflow-y:auto;padding:12px 16px 16px;min-height:0}
+.epg-empty{color:var(--muted);font-size:13px;text-align:center;padding:18px 8px}
+.epg-now{
+  background:var(--panel-alt);
+  border:1px solid var(--border);
+  border-radius:14px;
+  padding:12px 14px;
+  margin-bottom:12px;
+}
+.epg-tag{
+  display:inline-block;
+  font-size:11px;
+  padding:2px 9px;
+  border-radius:999px;
+  background:var(--primary);
+  color:#fff;
+  margin-bottom:6px;
+}
+.epg-now-title{font-size:16px;font-weight:600;margin:0 0 2px;line-height:1.35;word-break:break-word}
+.epg-time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.epg-desc{
+  font-size:12px;
+  color:var(--muted);
+  margin-top:6px;
+  line-height:1.5;
+  display:-webkit-box;
+  -webkit-line-clamp:2;
+  -webkit-box-orient:vertical;
+  overflow:hidden;
+}
+.epg-bar{height:5px;background:var(--border);border-radius:999px;margin-top:10px;overflow:hidden}
+.epg-bar span{display:block;height:100%;width:0;background:var(--primary);transition:width .6s linear}
+.epg-next{font-size:13px;margin-top:9px;color:var(--muted)}
+.epg-next b{color:var(--text);font-weight:500}
+.epg-sub{font-size:12px;font-weight:500;color:var(--muted);margin:4px 2px 8px}
+.epg-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
+.epg-list li{
+  display:grid;
+  grid-template-columns:auto 1fr;
+  gap:12px;
+  align-items:start;
+  padding:8px 10px;
+  border-radius:10px;
+  background:var(--panel-alt);
+  font-size:13px;
+}
+.epg-list .t{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px;padding-top:1px;white-space:nowrap}
+.epg-list .n{font-weight:500;word-break:break-word}
+.epg-list .day{display:block;font-size:10px;color:var(--muted);margin-top:1px}
 
 body.theater-mode #sidebar{display:none}
 
@@ -335,15 +410,22 @@ body.theater-mode #sidebar{display:none}
   grid-column:1 / -1;
 }
 
+/* ---------- Mobile ---------- */
 @media(max-width:900px){
   body{overflow-y:auto;height:auto;min-height:100vh}
   #app{flex-direction:column;overflow:visible}
-  #stage{position:sticky;top:58px;z-index:20}
+  #stage{position:static}
   #player-wrapper{height:56.25vw;min-height:210px;max-height:55vh;flex:none}
+  .epg-panel{max-height:none;border-top:none}
+  .epg-body{overflow:visible}
+  .epg-list{max-height:320px;overflow-y:auto;padding-right:2px}
+  .epg-now-title{font-size:15px}
   #sidebar{width:100%;border-left:none;border-top:1px solid var(--border);flex:none}
   #channel-list{overflow-y:visible;max-height:none}
   .btn-theater{display:none}
   .btn-pill span{display:none}
+  .epg-head{padding:10px 14px}
+  .epg-body{padding:10px 14px 14px}
 }
 </style>
 </head>
@@ -376,6 +458,16 @@ body.theater-mode #sidebar{display:none}
         <button class="btn-retry hidden" id="overlay-retry"><i class="fa-solid fa-rotate-right"></i> ลองเชื่อมต่อใหม่</button>
       </div>
     </div>
+
+    <section class="epg-panel" id="epg-panel" aria-live="polite">
+      <div class="epg-head">
+        <span class="epg-title-label"><i class="fa-regular fa-calendar-days"></i> ผังรายการ</span>
+        <span class="epg-updated" id="epg-updated"></span>
+      </div>
+      <div class="epg-body" id="epg-body">
+        <div class="epg-empty">เลือกช่องเพื่อดูผังรายการ</div>
+      </div>
+    </section>
   </div>
 
   <aside id="sidebar">
@@ -405,12 +497,15 @@ body.theater-mode #sidebar{display:none}
 <script>
 document.addEventListener("DOMContentLoaded", () => {
   const WORKER = "https://iptv.tadioplus.workers.dev";
+  const TOOLS = "https://iptv-tools.txdxxplus2.workers.dev";
+  const EPG_URL = TOOLS + "/epg.xml";
   const CACHE_KEY = "tadioplus_tv_cache_v3";
   const THEME_KEY = "tadioplus_theme";
   const FAV_KEY = "tadioplus_tv_favorites";
   const RECENT_KEY = "tadioplus_tv_recent";
   const VIEW_KEY = "tadioplus_tv_view";
   const BATCH = 45;
+  const TZ = "Asia/Bangkok";
   const FALLBACK_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><rect width="50" height="50" rx="10" fill="#e2e8f0"/><text x="25" y="30" font-size="13" text-anchor="middle" fill="#64748b">TV</text></svg>'
   );
@@ -420,7 +515,8 @@ document.addEventListener("DOMContentLoaded", () => {
         clearBtn = $("search-clear"), chipsEl = $("cat-chips"), themeBtn = $("theme-btn"),
         theaterBtn = $("theater-btn"), overlayEl = $("player-overlay"),
         overlayTitle = $("overlay-title"), overlayDesc = $("overlay-desc"),
-        overlayRetry = $("overlay-retry"), viewListBtn = $("view-list"), viewGridBtn = $("view-grid");
+        overlayRetry = $("overlay-retry"), viewListBtn = $("view-list"), viewGridBtn = $("view-grid"),
+        epgBody = $("epg-body"), epgUpdated = $("epg-updated");
 
   let channels = [];
   let channelMap = new Map();
@@ -435,6 +531,10 @@ document.addEventListener("DOMContentLoaded", () => {
   let retryCount = 0;
   let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
   let recents = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+
+  // EPG state
+  let epgData = new Map();   // tvg-id -> [{s, e, t, d}] เรียงตามเวลา
+  let epgStatus = "loading"; // loading | ok | error
 
   // ---------- Theme & View ----------
   function applyTheme(dark) {
@@ -542,6 +642,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const logoRe = /tvg-logo="([^"]+)"/;
     const chnoRe = /(?:tvg-chno|ch-number)="([^"]+)"/;
     const grpRe = /group-title="([^"]+)"/;
+    const tvgRe = /tvg-id="([^"]*)"/;
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
@@ -552,6 +653,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const name = comma > -1 ? line.slice(comma + 1).trim() : "ไม่ทราบชื่อช่อง";
       const logo = (line.match(logoRe) || [])[1] || "";
       const num = (line.match(chnoRe) || [])[1] || "";
+      const tvgId = (line.match(tvgRe) || [])[1] || "";
       const group = ((line.match(grpRe) || [])[1] || "อื่นๆ").split(",")[0].trim();
       groups.add(group);
       const item = {
@@ -561,6 +663,7 @@ document.addEventListener("DOMContentLoaded", () => {
         url,
         logo,
         group,
+        tvgId,
         key: `${num} ${name} ${group}`.toLowerCase()
       };
       out.push(item);
@@ -605,6 +708,126 @@ document.addEventListener("DOMContentLoaded", () => {
     chipsEl.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
     applyFilter();
   });
+
+  // ---------- EPG ----------
+  // แปลงเวลา XMLTV เช่น "20261207080100 +0700" เป็น timestamp (ms)
+  function parseXmltvTime(str) {
+    const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-]\d{4})?/.exec(str || "");
+    if (!m) return NaN;
+    const [, y, mo, d, h, mi, s = "00", tz = "+0000"] = m;
+    const sign = tz[0] === "-" ? -1 : 1;
+    const offMin = (+tz.slice(1, 3)) * 60 + (+tz.slice(3, 5));
+    return Date.UTC(+y, +mo - 1, +d, +h, +mi, +s) - sign * offMin * 60000;
+  }
+
+  async function loadEpg() {
+    try {
+      const ctrl = new AbortController();
+      const t = setTimeout(() => ctrl.abort(), 25000);
+      const res = await fetch(EPG_URL, { signal: ctrl.signal });
+      clearTimeout(t);
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const xml = await res.text();
+      const doc = new DOMParser().parseFromString(xml, "text/xml");
+      const map = new Map();
+
+      doc.querySelectorAll("programme").forEach(p => {
+        const ch = p.getAttribute("channel");
+        const s = parseXmltvTime(p.getAttribute("start"));
+        const e = parseXmltvTime(p.getAttribute("stop"));
+        if (!ch || isNaN(s) || isNaN(e)) return;
+        const t = (p.querySelector("title")?.textContent || "").trim() || "ไม่มีชื่อรายการ";
+        const d = (p.querySelector("desc")?.textContent || "").trim();
+        if (!map.has(ch)) map.set(ch, []);
+        map.get(ch).push({ s, e, t, d });
+      });
+      map.forEach(arr => arr.sort((a, b) => a.s - b.s));
+
+      epgData = map;
+      epgStatus = "ok";
+      epgUpdated.textContent = "อัปเดต " + fmtTime(Date.now()) + " น.";
+    } catch (err) {
+      if (epgStatus !== "ok") epgStatus = "error";
+    }
+    renderEpg();
+  }
+
+  function fmtTime(ms) {
+    return new Date(ms).toLocaleTimeString("th-TH", { hour: "2-digit", minute: "2-digit", timeZone: TZ });
+  }
+  function dayKey(ms) {
+    return new Date(ms).toLocaleDateString("en-CA", { timeZone: TZ });
+  }
+  function fmtDay(ms) {
+    return new Date(ms).toLocaleDateString("th-TH", { day: "numeric", month: "short", timeZone: TZ });
+  }
+
+  function renderEpg() {
+    if (!currentChannel) {
+      epgBody.innerHTML = '<div class="epg-empty">เลือกช่องเพื่อดูผังรายการ</div>';
+      return;
+    }
+    if (epgStatus === "loading") {
+      epgBody.innerHTML = '<div class="epg-empty"><i class="fa-solid fa-spinner fa-spin"></i> กำลังโหลดผังรายการ...</div>';
+      return;
+    }
+    if (epgStatus === "error") {
+      epgBody.innerHTML = '<div class="epg-empty"><i class="fa-solid fa-circle-exclamation"></i> ยังไม่สามารถโหลดผังรายการได้</div>';
+      return;
+    }
+
+    const arr = epgData.get(currentChannel.tvgId) || [];
+    if (!arr.length) {
+      epgBody.innerHTML = `<div class="epg-empty">ช่อง "${escapeHtml(currentChannel.name)}" ยังไม่มีข้อมูลผังรายการ</div>`;
+      return;
+    }
+
+    const now = Date.now();
+    const cur = arr.find(p => p.s <= now && now < p.e);
+    const curIdx = cur ? arr.indexOf(cur) : -1;
+    const next = curIdx >= 0 ? arr[curIdx + 1] : arr.find(p => p.s > now);
+    const upcoming = arr.filter(p => p.s >= (cur ? cur.e : now)).slice(0, 30);
+
+    let html = "";
+    if (cur) {
+      const pct = Math.max(0, Math.min(100, ((now - cur.s) / (cur.e - cur.s)) * 100));
+      html += `
+        <div class="epg-now">
+          <span class="epg-tag">กำลังออกอากาศ</span>
+          <p class="epg-now-title">${escapeHtml(cur.t)}</p>
+          <div class="epg-time">${fmtTime(cur.s)} – ${fmtTime(cur.e)} น.</div>
+          ${cur.d ? `<div class="epg-desc">${escapeHtml(cur.d)}</div>` : ""}
+          <div class="epg-bar"><span style="width:${pct.toFixed(1)}%"></span></div>
+          ${next ? `<div class="epg-next">ถัดไป: <b>${escapeHtml(next.t)}</b> (${fmtTime(next.s)} น.)</div>` : ""}
+        </div>`;
+    } else if (next) {
+      html += `<div class="epg-now"><span class="epg-tag">ไม่มีรายการในขณะนี้</span>
+        <div class="epg-next">รายการถัดไป: <b>${escapeHtml(next.t)}</b> (${fmtTime(next.s)} น.)</div></div>`;
+    }
+
+    if (upcoming.length) {
+      const todayKey = dayKey(now);
+      html += `<div class="epg-sub">รายการถัดไป</div><ul class="epg-list">`;
+      for (const p of upcoming) {
+        const showDay = dayKey(p.s) !== todayKey;
+        html += `<li>
+          <span class="t">${fmtTime(p.s)}${showDay ? `<span class="day">${fmtDay(p.s)}</span>` : ""}</span>
+          <span class="n">${escapeHtml(p.t)}</span>
+        </li>`;
+      }
+      html += `</ul>`;
+    }
+
+    epgBody.innerHTML = html || '<div class="epg-empty">ไม่มีรายการที่จะออกอากาศต่อ</div>';
+  }
+
+  function escapeHtml(s) {
+    return String(s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
 
   // ---------- Favorites & Recents ----------
   function toggleFavorite(ch, itemEl) {
@@ -765,6 +988,8 @@ document.addEventListener("DOMContentLoaded", () => {
     statusEl.innerHTML = '<i class="fa-solid fa-satellite-dish" style="color:var(--primary)"></i> กำลังเล่น: <b></b>';
     statusEl.querySelector("b").textContent = ch.name;
 
+    renderEpg();
+
     if (window.innerWidth <= 900 && !debounceStream) {
       window.scrollTo({ top: 0, behavior: "smooth" });
     }
@@ -813,7 +1038,11 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+  // ---------- Start ----------
   loadPlaylist();
+  loadEpg();
+  setInterval(renderEpg, 30 * 1000);          // อัปเดตแถบเวลาและรายการปัจจุบันทุก 30 วินาที
+  setInterval(loadEpg, 30 * 60 * 1000);       // ดึงผังใหม่ทุก 30 นาที
 });
 </script>
 </body>
