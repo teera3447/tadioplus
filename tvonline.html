@@ -4,6 +4,8 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Tadio+ TV - ดูทีวีออนไลน์ 24 ชั่วโมง</title>
+<link rel="preconnect" href="https://iptv.tadioplus.workers.dev" crossorigin>
+<link rel="preconnect" href="https://iptv-tools.txdxxplus2.workers.dev" crossorigin>
 <link rel="preconnect" href="https://vjs.zencdn.net" crossorigin>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -13,102 +15,163 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
+/* ---------- ธีม (ค่าเริ่มต้นเป็นมืด) ---------- */
 :root{
-  --bg:#f4f6f9;
+  --bg:#000;
+  --panel:#111;
+  --card:#1a1a1a;
+  --card-hover:#222;
+  --card-active:#2a2a2a;
+  --text:#fff;
+  --text-2:#ddd;
+  --muted:#9a9a9a;
+  --logo-bg:#262626;
+  --border:#1e1e1e;
+  --input-bg:#1a1a1a;
+  --input-border:#2a2a2a;
+  --nav-hover:#1f1f1f;
+  --nav-active-bg:#fff;
+  --nav-active-text:#000;
+  --chip-border:#2a2a2a;
+  --chip-active-bg:#fff;
+  --chip-active-text:#000;
+  --accent:#f97316;
+  --accent-hover:#ea580c;
+  --accent-soft:rgba(249,115,22,.16);
+  --accent-text:#fff;
+  --now-bg:#f97316;
+  --now-text:#fff;
+  --ov-from:#1c1c1c;
+  --ov-to:#000;
+  --side-w:400px;
+  --header-h:60px;
+}
+body.light{
+  --bg:#f5f5f4;
   --panel:#ffffff;
-  --panel-alt:#f8fafc;
-  --primary:#ff4757;
-  --primary-soft:rgba(255,71,87,.12);
-  --text:#1e293b;
-  --muted:#64748b;
-  --border:#e2e8f0;
-  --hover:#f1f5f9;
+  --card:#f1f1f0;
+  --card-hover:#e9e9e7;
+  --card-active:#fde9d9;
+  --text:#111;
+  --text-2:#333;
+  --muted:#6b6b6b;
+  --logo-bg:#ececea;
+  --border:#e4e4e2;
+  --input-bg:#fff;
+  --input-border:#d6d6d3;
+  --nav-hover:#ebebe9;
+  --nav-active-bg:#111;
+  --nav-active-text:#fff;
+  --chip-border:#d6d6d3;
+  --chip-active-bg:#111;
+  --chip-active-text:#fff;
+  --accent-soft:rgba(249,115,22,.14);
+  --now-bg:#f97316;
+  --ov-from:#ffffff;
+  --ov-to:#f0f0ee;
 }
-body.dark-mode{
-  --bg:#0f1115;
-  --panel:#171a21;
-  --panel-alt:#1e222b;
-  --primary:#ff4757;
-  --primary-soft:rgba(255,71,87,.18);
-  --text:#f1f5f9;
-  --muted:#94a3b8;
-  --border:#2a2f3a;
-  --hover:#232834;
-}
+
 *,*::before,*::after{box-sizing:border-box}
+html,body{height:100%}
 body{
   margin:0;
   font-family:'Kanit',system-ui,sans-serif;
   background:var(--bg);
   color:var(--text);
-  height:100vh;
   display:flex;
   flex-direction:column;
   overflow:hidden;
+  transition:background-color .25s,color .25s;
 }
 
 /* ---------- Header ---------- */
 header{
-  padding:0 16px;
-  background:var(--panel);
-  display:flex;
+  height:var(--header-h);
+  display:grid;
+  grid-template-columns:1fr auto 1fr;
   align-items:center;
-  justify-content:space-between;
-  border-bottom:1px solid var(--border);
-  height:58px;
+  padding:0 24px;
   flex-shrink:0;
-  z-index:30;
-  gap:12px;
+  gap:16px;
 }
-.header-left,.header-right{display:flex;align-items:center;gap:10px}
-.logo{
-  font-weight:600;
-  font-size:20px;
-  color:var(--primary);
+.brand{
   display:flex;
   align-items:center;
   gap:8px;
+  font-weight:600;
+  font-size:18px;
+  letter-spacing:.3px;
+  color:var(--text);
+}
+.brand i{color:var(--accent)}
+.nav{display:flex;gap:6px}
+.nav button{
+  border:none;
+  background:transparent;
+  color:var(--text-2);
+  font:inherit;
+  font-size:14px;
+  padding:8px 16px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:background-color .15s,color .15s;
   white-space:nowrap;
 }
-.btn-pill{
-  cursor:pointer;
-  border:1px solid var(--border);
-  background:var(--panel-alt);
-  color:var(--text);
-  border-radius:999px;
-  padding:7px 14px;
-  font:inherit;
-  font-size:13px;
-  font-weight:500;
-  display:inline-flex;
-  align-items:center;
-  gap:7px;
-  text-decoration:none;
-  transition:background-color .18s,border-color .18s;
-  min-height:36px;
-}
-.btn-pill:hover{background:var(--hover);border-color:var(--muted)}
-.btn-pill.is-active{background:var(--primary-soft);color:var(--primary);border-color:var(--primary)}
-
-/* ---------- Layout หลัก ---------- */
-#app{display:flex;flex:1;overflow:hidden;min-height:0}
-
-#stage{
-  flex:1;
+.nav button:hover{background:var(--nav-hover);color:var(--text)}
+.nav button.active{background:var(--nav-active-bg);color:var(--nav-active-text);font-weight:500}
+.header-right{
   display:flex;
-  flex-direction:column;
-  background:var(--bg);
+  justify-content:flex-end;
+  align-items:center;
+  gap:12px;
+}
+.icon-btn{
+  background:none;
+  border:none;
+  color:var(--text);
+  font-size:17px;
+  cursor:pointer;
+  padding:6px;
+  line-height:1;
+  border-radius:8px;
+}
+.icon-btn:hover{color:var(--accent)}
+.avatar{
+  width:34px;
+  height:34px;
+  border-radius:50%;
+  background:var(--card);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--accent);
+  font-size:16px;
+}
+
+/* ---------- Layout ---------- */
+#app{
+  flex:1;
+  min-height:0;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) var(--side-w);
+  gap:24px;
+  padding:0 0 0 24px;
+}
+#main{
   min-width:0;
   min-height:0;
-  overflow:hidden;
+  overflow-y:auto;
+  padding-bottom:24px;
+  scrollbar-width:thin;
+  scrollbar-color:var(--input-border) transparent;
 }
-
 #player-wrapper{
-  flex:none;
   position:relative;
-  background:#000;
   width:100%;
-  height:min(calc((100vw - 380px) * 9 / 16), 62vh);
+  aspect-ratio:16 / 9;
+  background:#000;
+  border-radius:6px;
+  overflow:hidden;
 }
 .video-js{
   position:absolute;
@@ -116,7 +179,6 @@ header{
   width:100%!important;
   height:100%!important;
 }
-
 .player-overlay{
   position:absolute;
   inset:0;
@@ -126,174 +188,124 @@ header{
   justify-content:center;
   text-align:center;
   padding:24px;
-  background:radial-gradient(circle at center,#1c202a 0%,#0b0d12 100%);
-  color:#e2e8f0;
+  background:radial-gradient(circle at center,var(--ov-from) 0%,var(--ov-to) 100%);
+  color:var(--text);
   z-index:5;
-  gap:12px;
+  gap:10px;
 }
 .player-overlay.hidden{display:none}
-.player-overlay i.hero-icon{font-size:48px;color:var(--primary);opacity:.9}
-.player-overlay h2{margin:0;font-size:20px;font-weight:500}
-.player-overlay p{margin:0;font-size:14px;color:#94a3b8;max-width:400px}
+.player-overlay i.hero-icon{font-size:44px;color:var(--accent);opacity:.9}
+.player-overlay h2{margin:0;font-size:19px;font-weight:500}
+.player-overlay p{margin:0;font-size:14px;color:var(--muted);max-width:420px}
 .btn-retry{
   margin-top:6px;
-  padding:10px 22px;
+  padding:9px 22px;
   border-radius:999px;
   border:none;
-  background:var(--primary);
+  background:var(--accent);
   color:#fff;
   font:inherit;
   font-size:14px;
-  font-weight:500;
   cursor:pointer;
   display:inline-flex;
   align-items:center;
   gap:8px;
 }
-.btn-retry:hover{filter:brightness(1.1)}
+.btn-retry:hover{background:var(--accent-hover)}
 .btn-retry.hidden{display:none}
 
-/* ---------- EPG panel ---------- */
-.epg-panel{
-  flex:1;
-  min-height:0;
-  display:flex;
-  flex-direction:column;
-  background:var(--panel);
-  border-top:1px solid var(--border);
-}
-.epg-head{
+/* ---------- ผังรายการแนวนอน ---------- */
+.epg-section{margin-top:16px}
+.epg-meta{
   display:flex;
   justify-content:space-between;
   align-items:center;
-  gap:10px;
-  padding:10px 16px;
-  font-size:13px;
-  font-weight:500;
-  border-bottom:1px solid var(--border);
-  flex-shrink:0;
-}
-.epg-head .epg-title-label{display:flex;align-items:center;gap:8px;color:var(--text)}
-.epg-head .epg-updated{font-size:11px;color:var(--muted);white-space:nowrap}
-.epg-body{
-  flex:1;
-  min-height:0;
-  overflow-y:auto;
-  padding:12px 16px 16px;
-}
-.epg-empty{color:var(--muted);font-size:13px;text-align:center;padding:18px 8px}
-.epg-now{
-  background:var(--panel-alt);
-  border:1px solid var(--border);
-  border-radius:14px;
-  padding:12px 14px;
-  margin-bottom:12px;
-}
-.epg-tag{
-  display:inline-block;
-  font-size:11px;
-  padding:2px 9px;
-  border-radius:999px;
-  background:var(--primary);
-  color:#fff;
-  margin-bottom:6px;
-}
-.epg-now-title{font-size:16px;font-weight:600;margin:0 0 2px;line-height:1.35;word-break:break-word}
-.epg-time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
-.epg-desc{
   font-size:12px;
   color:var(--muted);
-  margin-top:6px;
-  line-height:1.5;
+  margin-bottom:8px;
+}
+.epg-meta .epg-title-label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text-2)}
+.epg-meta .epg-title-label i{color:var(--accent)}
+.epg-strip{
+  display:flex;
+  gap:8px;
+  overflow-x:auto;
+  padding-bottom:6px;
+  scroll-behavior:smooth;
+  scrollbar-width:thin;
+  scrollbar-color:var(--input-border) transparent;
+}
+.epg-block{
+  flex:0 0 auto;
+  min-width:170px;
+  max-width:260px;
+  padding:10px 14px;
+  border-radius:8px;
+  background:var(--card);
+  color:var(--text-2);
+  font-size:13px;
+  line-height:1.4;
+  border:1px solid transparent;
+}
+.epg-block .time{font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums;margin-bottom:4px}
+.epg-block .name{
+  font-weight:500;
   display:-webkit-box;
   -webkit-line-clamp:2;
   -webkit-box-orient:vertical;
   overflow:hidden;
+  word-break:break-word;
 }
-.epg-bar{height:5px;background:var(--border);border-radius:999px;margin-top:10px;overflow:hidden}
-.epg-bar span{display:block;height:100%;width:0;background:var(--primary);transition:width .6s linear}
-.epg-next{font-size:13px;margin-top:9px;color:var(--muted)}
-.epg-next b{color:var(--text);font-weight:500}
-.epg-sub{font-size:12px;font-weight:500;color:var(--muted);margin:4px 2px 8px}
-.epg-list{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:6px}
-.epg-list li{
-  display:grid;
-  grid-template-columns:auto 1fr;
-  gap:12px;
-  align-items:start;
-  padding:8px 10px;
-  border-radius:10px;
-  background:var(--panel-alt);
+.epg-block.past{opacity:.45}
+.epg-block.now{background:var(--now-bg);color:var(--now-text);min-width:260px}
+.epg-block.now .time{color:rgba(255,255,255,.85)}
+.epg-bar{height:4px;background:rgba(255,255,255,.3);border-radius:999px;margin-top:8px;overflow:hidden}
+.epg-bar span{display:block;height:100%;width:0;background:#fff;transition:width .6s linear}
+.epg-empty{color:var(--muted);font-size:13px;padding:16px 4px}
+.epg-desc{
+  margin-top:14px;
   font-size:13px;
+  color:var(--muted);
+  line-height:1.6;
+  max-width:800px;
 }
-.epg-list .t{color:var(--muted);font-variant-numeric:tabular-nums;font-size:12px;padding-top:1px;white-space:nowrap}
-.epg-list .n{font-weight:500;word-break:break-word}
-.epg-list .day{display:block;font-size:10px;color:var(--muted);margin-top:1px}
 
 /* ---------- Sidebar ---------- */
-body.theater-mode #sidebar{display:none}
-
 #sidebar{
-  width:380px;
-  background:var(--panel);
+  min-height:0;
   display:flex;
   flex-direction:column;
-  border-left:1px solid var(--border);
-  min-height:0;
-  contain:layout style;
-}
-.status-bar{
-  padding:10px 16px;
-  background:var(--panel-alt);
-  font-size:13px;
-  border-bottom:1px solid var(--border);
-  flex-shrink:0;
-  display:flex;
-  align-items:center;
-  justify-content:space-between;
-  gap:8px;
-}
-.status-text{display:flex;align-items:center;gap:8px;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.view-toggle{display:flex;gap:4px}
-.view-btn{
-  border:1px solid var(--border);
   background:var(--panel);
-  color:var(--muted);
-  width:30px;
-  height:30px;
-  border-radius:8px;
-  cursor:pointer;
-  display:inline-flex;
-  align-items:center;
-  justify-content:center;
+  border-left:1px solid var(--border);
 }
-.view-btn.active{background:var(--primary);color:#fff;border-color:var(--primary)}
-
-.controls-area{
-  padding:12px 14px;
-  border-bottom:1px solid var(--border);
+.side-top{
+  padding:14px 16px 10px;
   display:flex;
   flex-direction:column;
   gap:10px;
   flex-shrink:0;
 }
-.input-group{position:relative;display:flex;align-items:center}
-.input-group i.search-icon{position:absolute;left:14px;color:var(--muted);pointer-events:none;font-size:14px}
-.controls-area input{
+.status-text{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.status-text b{color:var(--text);font-weight:500}
+.search-box{position:relative}
+.search-box i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none}
+.search-box input{
   width:100%;
-  padding:10px 36px 10px 38px;
-  border-radius:12px;
-  border:1px solid var(--border);
-  background:var(--panel-alt);
+  padding:9px 34px;
+  border-radius:8px;
+  border:1px solid var(--input-border);
+  background:var(--input-bg);
   color:var(--text);
-  outline:none;
   font:inherit;
   font-size:14px;
+  outline:none;
 }
-.controls-area input:focus{border-color:var(--primary)}
+.search-box input:focus{border-color:var(--accent)}
 .btn-clear{
   position:absolute;
-  right:10px;
+  right:8px;
+  top:50%;
+  transform:translateY(-50%);
   background:none;
   border:none;
   color:var(--muted);
@@ -302,202 +314,181 @@ body.theater-mode #sidebar{display:none}
   display:none;
 }
 .btn-clear.visible{display:block}
-
-.cat-chips{
-  display:flex;
-  gap:6px;
-  overflow-x:auto;
-  padding-bottom:2px;
-  scrollbar-width:none;
-}
-.cat-chips::-webkit-scrollbar{display:none}
+.filter-chips{display:flex;gap:6px}
 .chip{
-  border:1px solid var(--border);
-  background:var(--panel-alt);
-  color:var(--text);
-  padding:5px 12px;
-  border-radius:999px;
+  border:1px solid var(--chip-border);
+  background:transparent;
+  color:var(--text-2);
   font:inherit;
   font-size:12px;
-  white-space:nowrap;
+  padding:4px 11px;
+  border-radius:999px;
   cursor:pointer;
 }
-.chip:hover{border-color:var(--primary)}
-.chip.active{background:var(--primary);color:#fff;border-color:var(--primary);font-weight:500}
+.chip:hover{border-color:var(--accent)}
+.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
 
 #channel-list{
   flex:1;
+  min-height:0;
   overflow-y:auto;
-  padding:12px;
-  display:flex;
-  flex-direction:column;
-  gap:8px;
+  padding:4px 8px 16px;
+  scrollbar-width:thin;
+  scrollbar-color:var(--input-border) transparent;
 }
-#channel-list.grid-view{
-  display:grid;
-  grid-template-columns:repeat(2,1fr);
-  gap:10px;
-  align-content:start;
-}
-.channel-item{
-  padding:10px 12px;
-  border-radius:14px;
-  cursor:pointer;
+.ch-item{
   display:flex;
   align-items:center;
-  gap:12px;
-  border:1px solid var(--border);
-  background:var(--panel);
-  content-visibility:auto;
-  contain:layout style paint;
-  contain-intrinsic-size:0 68px;
+  gap:14px;
+  padding:10px 12px;
+  border-radius:12px;
+  cursor:pointer;
+  transition:background-color .15s;
   position:relative;
+  contain-intrinsic-size:0 92px;
+  content-visibility:auto;
 }
-.channel-item:hover{border-color:var(--primary);background:var(--hover)}
-.channel-item.is-active{
-  background:var(--primary);
-  color:#fff;
-  border-color:var(--primary);
+.ch-item:hover{background:var(--card-hover)}
+.ch-item.is-active{background:var(--card-active)}
+.ch-logo{
+  width:78px;
+  height:78px;
+  border-radius:50%;
+  background:var(--logo-bg);
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  overflow:hidden;
+  flex-shrink:0;
+}
+.ch-logo img{width:68%;height:68%;object-fit:contain}
+.ch-meta{min-width:0;flex:1;display:flex;flex-direction:column;gap:5px}
+.ch-title{
+  font-weight:600;
+  font-size:15px;
+  color:var(--text);
+  white-space:nowrap;
+  overflow:hidden;
+  text-overflow:ellipsis;
+}
+.ch-sub{
+  display:flex;
+  align-items:center;
+  gap:8px;
+  font-size:13px;
+  color:var(--muted);
+  min-width:0;
 }
 .ch-num{
-  font-size:11px;
-  font-weight:600;
-  min-width:24px;
+  min-width:22px;
   height:22px;
-  padding:0 5px;
-  border-radius:6px;
-  background:var(--panel-alt);
-  color:var(--muted);
+  padding:0 6px;
+  border-radius:4px;
+  background:var(--accent-soft);
+  color:var(--accent);
+  font-size:12px;
+  font-weight:600;
   display:inline-flex;
   align-items:center;
   justify-content:center;
   flex-shrink:0;
 }
-.channel-item.is-active .ch-num{background:rgba(255,255,255,.22);color:#fff}
-.channel-item img{
-  width:46px;
-  height:46px;
-  object-fit:contain;
-  background:#fff;
-  border-radius:10px;
-  padding:4px;
+.ch-sub .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.live-badge{
+  margin-left:auto;
+  background:var(--accent);
+  color:#fff;
+  font-size:11px;
+  padding:4px 9px;
+  border-radius:4px;
+  white-space:nowrap;
   flex-shrink:0;
 }
-.channel-info{display:flex;flex-direction:column;flex:1;min-width:0}
-.channel-name{font-weight:500;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.channel-category{font-size:11px;color:var(--muted);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.channel-item.is-active .channel-category{color:rgba(255,255,255,.85)}
-.btn-ch-fav{
+.fav-btn{
+  margin-left:auto;
   background:none;
   border:none;
   color:var(--muted);
   cursor:pointer;
-  padding:6px;
   font-size:14px;
-  border-radius:8px;
+  padding:4px;
   flex-shrink:0;
 }
-.btn-ch-fav:hover,.btn-ch-fav.active{color:#f59e0b}
-.channel-item.is-active .btn-ch-fav{color:rgba(255,255,255,.8)}
-.channel-item.is-active .btn-ch-fav.active{color:#fde047}
+.fav-btn:hover,.fav-btn.active{color:var(--accent)}
+.empty-state{text-align:center;padding:40px 16px;color:var(--muted);font-size:14px}
 
-#channel-list.grid-view .channel-item{
-  flex-direction:column;
-  text-align:center;
-  padding:14px 10px;
-  gap:8px;
-  contain-intrinsic-size:0 124px;
-}
-#channel-list.grid-view .ch-num{position:absolute;top:8px;left:8px}
-#channel-list.grid-view .btn-ch-fav{position:absolute;top:4px;right:4px}
-#channel-list.grid-view img{width:56px;height:56px}
-#channel-list.grid-view .channel-info{width:100%}
-
-.empty-state{
-  text-align:center;
-  padding:40px 20px;
-  color:var(--muted);
-  font-size:14px;
-  grid-column:1 / -1;
-}
+/* ---------- Theater ---------- */
+body.theater #app{grid-template-columns:minmax(0,1fr) 0;gap:0;padding-left:0}
+body.theater #sidebar{display:none}
+body.theater #main{padding-right:24px}
 
 /* ---------- Mobile ---------- */
-@media(max-width:900px){
-  body{overflow-y:auto;height:auto;min-height:100vh}
-  #app{flex-direction:column;overflow:visible}
-  #stage{overflow:visible}
-  #player-wrapper{height:56.25vw;min-height:210px}
-  .epg-panel{flex:none}
-  .epg-body{overflow:visible;padding:10px 14px 14px}
-  .epg-list{max-height:320px;overflow-y:auto}
-  .epg-now-title{font-size:15px}
-  .epg-head{padding:10px 14px}
-  #sidebar{width:100%;border-left:none;border-top:1px solid var(--border);flex:none}
-  #channel-list{overflow-y:visible;max-height:none}
-  .btn-theater{display:none}
-  .btn-pill span{display:none}
+@media(max-width:1000px){
+  body{height:auto;min-height:100%;overflow-y:auto}
+  header{grid-template-columns:auto 1fr auto;padding:0 14px}
+  .nav{overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
+  .nav::-webkit-scrollbar{display:none}
+  .nav button{padding:7px 12px;font-size:13px}
+  #app{grid-template-columns:1fr;gap:0;padding:0;overflow:visible;flex:none}
+  #main{overflow:visible;padding:0 0 16px}
+  #player-wrapper{border-radius:0}
+  .epg-section{padding:0 14px}
+  #sidebar{border-left:none;border-top:1px solid var(--border);margin-top:12px}
+  #channel-list{overflow:visible;padding:4px 10px 16px}
+  .ch-logo{width:64px;height:64px}
+  .brand span{display:none}
+  .icon-btn.theater-btn{display:none}
 }
 </style>
 </head>
 <body>
 <header>
-  <div class="header-left">
-    <a href="https://tadioplus.vercel.app/" class="btn-pill" title="กลับหน้าหลัก">
-      <i class="fa-solid fa-arrow-left"></i><span>หน้าหลัก</span>
-    </a>
-    <div class="logo"><i class="fa-solid fa-tv"></i> Tadio+ TV</div>
-  </div>
+  <div class="brand"><i class="fa-solid fa-play"></i><span>Tadio+ TV</span></div>
+  <nav class="nav" id="nav"></nav>
   <div class="header-right">
-    <button class="btn-pill btn-theater" id="theater-btn" title="โหมดโรงภาพยนตร์ (ซ่อนรายการช่อง)">
-      <i class="fa-solid fa-expand"></i><span>เต็มจอเว็บ</span>
-    </button>
-    <button class="btn-pill" id="theme-btn" title="สลับธีม">
-      <i class="fa-solid fa-moon"></i><span>สลับธีม</span>
-    </button>
+    <button class="icon-btn" id="theme-btn" title="สลับธีม"><i class="fa-solid fa-moon"></i></button>
+    <button class="icon-btn theater-btn" id="theater-btn" title="โหมดโรงภาพยนตร์"><i class="fa-solid fa-expand"></i></button>
+    <div class="avatar"><i class="fa-solid fa-user"></i></div>
   </div>
 </header>
 
 <div id="app">
-  <div id="stage">
+  <div id="main">
     <div id="player-wrapper">
-      <video id="tv-player" class="video-js vjs-theme-fantasy" controls playsinline preload="none"></video>
+      <video id="tv-player" class="video-js vjs-theme-fantasy" controls playsinline preload="auto"></video>
       <div class="player-overlay" id="player-overlay">
         <i class="fa-solid fa-tv hero-icon"></i>
         <h2 id="overlay-title">เลือกช่องทีวีที่ต้องการรับชม</h2>
-        <p id="overlay-desc">รองรับการกดปุ่มลูกศรขึ้น/ลงเพื่อเปลี่ยนช่อง และค้นหาช่องได้ทันที</p>
+        <p id="overlay-desc">กดลูกศรขึ้น/ลงเพื่อเปลี่ยนช่อง หรือกด / เพื่อค้นหา</p>
         <button class="btn-retry hidden" id="overlay-retry"><i class="fa-solid fa-rotate-right"></i> ลองเชื่อมต่อใหม่</button>
       </div>
     </div>
 
-    <section class="epg-panel" id="epg-panel" aria-live="polite">
-      <div class="epg-head">
+    <section class="epg-section" aria-live="polite">
+      <div class="epg-meta">
         <span class="epg-title-label"><i class="fa-regular fa-calendar-days"></i> ผังรายการ</span>
-        <span class="epg-updated" id="epg-updated"></span>
+        <span id="epg-updated"></span>
       </div>
-      <div class="epg-body" id="epg-body">
+      <div class="epg-strip" id="epg-strip">
         <div class="epg-empty">เลือกช่องเพื่อดูผังรายการ</div>
       </div>
+      <div class="epg-desc" id="epg-desc"></div>
     </section>
   </div>
 
   <aside id="sidebar">
-    <div class="status-bar">
+    <div class="side-top">
       <div class="status-text" id="status"><i class="fa-solid fa-spinner fa-spin"></i> กำลังเตรียมความพร้อม...</div>
-      <div class="view-toggle" role="group" aria-label="รูปแบบการแสดงผล">
-        <button class="view-btn active" id="view-list" title="มุมมองรายการ"><i class="fa-solid fa-list"></i></button>
-        <button class="view-btn" id="view-grid" title="มุมมองตาราง"><i class="fa-solid fa-grip"></i></button>
+      <div class="search-box">
+        <i class="fa-solid fa-magnifying-glass"></i>
+        <input type="text" id="search" placeholder="ค้นหาช่อง หรือเลขช่อง (กด /)" autocomplete="off">
+        <button class="btn-clear" id="search-clear" title="ล้าง"><i class="fa-solid fa-xmark"></i></button>
+      </div>
+      <div class="filter-chips">
+        <button class="chip" data-mode="fav"><i class="fa-solid fa-star"></i> โปรด</button>
+        <button class="chip" data-mode="recent"><i class="fa-solid fa-clock-rotate-left"></i> ล่าสุด</button>
       </div>
     </div>
-
-    <div class="controls-area">
-      <div class="input-group">
-        <i class="fa-solid fa-magnifying-glass search-icon"></i>
-        <input type="text" id="search" placeholder="ค้นหาชื่อช่อง หรือเลขช่อง (กด /)" autocomplete="off">
-        <button class="btn-clear" id="search-clear" title="ล้างคำค้นหา"><i class="fa-solid fa-xmark"></i></button>
-      </div>
-      <div class="cat-chips" id="cat-chips"></div>
-    </div>
-
     <div id="channel-list"></div>
   </aside>
 </div>
@@ -510,23 +501,30 @@ document.addEventListener("DOMContentLoaded", () => {
   const TOOLS = "https://iptv-tools.txdxxplus2.workers.dev";
   const EPG_URL = TOOLS + "/epg.xml";
   const CACHE_KEY = "tadioplus_tv_cache_v3";
-  const THEME_KEY = "tadioplus_theme";
   const FAV_KEY = "tadioplus_tv_favorites";
   const RECENT_KEY = "tadioplus_tv_recent";
-  const VIEW_KEY = "tadioplus_tv_view";
-  const BATCH = 45;
+  const THEME_KEY = "tadioplus_tv_theme";
   const TZ = "Asia/Bangkok";
   const FALLBACK_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(
-    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><rect width="50" height="50" rx="10" fill="#e2e8f0"/><text x="25" y="30" font-size="13" text-anchor="middle" fill="#64748b">TV</text></svg>'
+    '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><rect width="50" height="50" fill="#9a9a9a" opacity=".3"/><text x="25" y="30" font-size="12" text-anchor="middle" fill="#9a9a9a">TV</text></svg>'
   );
+
+  const NAV_ITEMS = [
+    { label: "ช่องทีวี", group: "all" },
+    { label: "ข่าว", group: "News" },
+    { label: "บันเทิง", group: "Entertain" },
+    { label: "การ์ตูน", group: "Cartoon" },
+    { label: "ภาพยนตร์", group: "Movie" },
+    { label: "การศึกษา", group: "Education" },
+  ];
 
   const $ = id => document.getElementById(id);
   const statusEl = $("status"), listEl = $("channel-list"), searchEl = $("search"),
-        clearBtn = $("search-clear"), chipsEl = $("cat-chips"), themeBtn = $("theme-btn"),
-        theaterBtn = $("theater-btn"), overlayEl = $("player-overlay"),
+        clearBtn = $("search-clear"), navEl = $("nav"), overlayEl = $("player-overlay"),
         overlayTitle = $("overlay-title"), overlayDesc = $("overlay-desc"),
-        overlayRetry = $("overlay-retry"), viewListBtn = $("view-list"), viewGridBtn = $("view-grid"),
-        epgBody = $("epg-body"), epgUpdated = $("epg-updated");
+        overlayRetry = $("overlay-retry"), epgStrip = $("epg-strip"),
+        epgUpdated = $("epg-updated"), epgDesc = $("epg-desc"),
+        theaterBtn = $("theater-btn"), themeBtn = $("theme-btn");
 
   let channels = [];
   let channelMap = new Map();
@@ -534,62 +532,80 @@ document.addEventListener("DOMContentLoaded", () => {
   let renderToken = 0;
   let lastText = null;
   let player = null;
-  let currentCat = "all";
+  let currentGroup = "all";
+  let currentMode = null;
   let currentChannel = null;
   let activeEl = null;
   let zapTimer = null;
   let retryCount = 0;
   let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
   let recents = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
+  let epgData = new Map();
+  let epgStatus = "loading";
 
-  // EPG state
-  let epgData = new Map();   // tvg-id -> [{s, e, t, d}] เรียงตามเวลา
-  let epgStatus = "loading"; // loading | ok | error
-
-  // ---------- Theme & View ----------
-  function applyTheme(dark) {
-    document.body.classList.toggle("dark-mode", dark);
-    themeBtn.firstElementChild.className = dark ? "fa-solid fa-sun" : "fa-solid fa-moon";
+  // ---------- ธีม ----------
+  function applyTheme(mode) {
+    const light = mode === "light";
+    document.body.classList.toggle("light", light);
+    themeBtn.innerHTML = light ? '<i class="fa-solid fa-moon"></i>' : '<i class="fa-solid fa-sun"></i>';
+    themeBtn.title = light ? "สลับเป็นธีมมืด" : "สลับเป็นธีมขาว";
+    localStorage.setItem(THEME_KEY, mode);
   }
-  applyTheme((localStorage.getItem(THEME_KEY) || localStorage.getItem("theme")) === "dark");
+  applyTheme(localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark");
   themeBtn.addEventListener("click", () => {
-    const dark = !document.body.classList.contains("dark-mode");
-    localStorage.setItem(THEME_KEY, dark ? "dark" : "light");
-    localStorage.setItem("theme", dark ? "dark" : "light");
-    applyTheme(dark);
+    applyTheme(document.body.classList.contains("light") ? "dark" : "light");
   });
 
-  theaterBtn.addEventListener("click", () => {
-    const on = document.body.classList.toggle("theater-mode");
-    theaterBtn.classList.toggle("is-active", on);
+  // ---------- เมนูบน ----------
+  NAV_ITEMS.forEach((item, i) => {
+    const btn = document.createElement("button");
+    btn.textContent = item.label;
+    btn.dataset.group = item.group;
+    if (i === 0) btn.classList.add("active");
+    navEl.appendChild(btn);
+  });
+  navEl.addEventListener("click", e => {
+    const btn = e.target.closest("button");
+    if (!btn) return;
+    currentGroup = btn.dataset.group;
+    currentMode = null;
+    navEl.querySelectorAll("button").forEach(b => b.classList.toggle("active", b === btn));
+    document.querySelectorAll(".chip").forEach(c => c.classList.remove("active"));
+    applyFilter();
   });
 
-  function setView(mode) {
-    const isGrid = mode === "grid";
-    listEl.classList.toggle("grid-view", isGrid);
-    viewGridBtn.classList.toggle("active", isGrid);
-    viewListBtn.classList.toggle("active", !isGrid);
-    localStorage.setItem(VIEW_KEY, mode);
-  }
-  setView(localStorage.getItem(VIEW_KEY) || "list");
-  viewListBtn.addEventListener("click", () => setView("list"));
-  viewGridBtn.addEventListener("click", () => setView("grid"));
+  // ---------- ตัวกรองโปรด/ล่าสุด ----------
+  document.querySelectorAll(".chip").forEach(chip => {
+    chip.addEventListener("click", () => {
+      const mode = chip.dataset.mode;
+      const turningOn = currentMode !== mode;
+      currentMode = turningOn ? mode : null;
+      document.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", turningOn && c === chip));
+      applyFilter();
+    });
+  });
+
+  theaterBtn.addEventListener("click", () => document.body.classList.toggle("theater"));
 
   // ---------- Player ----------
   function getPlayer() {
     if (player) return player;
     player = videojs("tv-player", {
       autoplay: false,
+      preload: "auto",
       liveui: true,
       html5: {
         vhs: {
           overrideNative: true,
+          enableLowInitialPlaylist: true,
+          smoothQualityChange: true,
+          allowSeeksWithinUnsafeLiveWindow: true,
           limitRenditionByPlayerDimensions: true,
           useDevicePixelRatio: false,
-          bandwidth: 3500000,
-          maxBufferLength: 16,
-          maxMaxBufferLength: 24,
-          backBufferLength: 12
+          bandwidth: 1200000,
+          goalBufferLength: 12,
+          maxBufferLength: 30,
+          backBufferLength: 10
         }
       }
     });
@@ -609,7 +625,7 @@ document.addEventListener("DOMContentLoaded", () => {
       overlayEl.classList.remove("hidden");
       overlayTitle.textContent = "ไม่สามารถเชื่อมต่อสัญญาณช่องนี้ได้";
       overlayDesc.textContent = currentChannel
-        ? `ช่อง "${currentChannel.name}" อาจกำลังปรับปรุงหรือสัญญาณขาดหาย`
+        ? `ช่อง "${currentChannel.name}" อาจปรับปรุงอยู่หรือสัญญาณขาดหาย`
         : "กรุณาลองใหม่อีกครั้ง";
       overlayRetry.classList.remove("hidden");
     });
@@ -620,7 +636,7 @@ document.addEventListener("DOMContentLoaded", () => {
   async function loadPlaylist() {
     const cached = localStorage.getItem(CACHE_KEY);
     if (cached) parse(cached);
-    else statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังดึงข้อมูลช่องรายการ...';
+    else statusEl.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังดึงข้อมูลช่อง...';
 
     try {
       const ctrl = new AbortController();
@@ -634,9 +650,7 @@ document.addEventListener("DOMContentLoaded", () => {
         parse(text);
       }
     } catch (e) {
-      if (!cached) {
-        statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#e74c3c"></i> โหลดข้อมูลช่องไม่สำเร็จ';
-      }
+      if (!cached) statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#e74c3c"></i> โหลดข้อมูลช่องไม่สำเร็จ';
     }
   }
 
@@ -644,7 +658,6 @@ document.addEventListener("DOMContentLoaded", () => {
     if (text === lastText) return;
     lastText = text;
     const lines = text.split(/\r?\n/);
-    const groups = new Set();
     const out = [];
     const map = new Map();
     const logoRe = /tvg-logo="([^"]+)"/;
@@ -663,15 +676,9 @@ document.addEventListener("DOMContentLoaded", () => {
       const num = (line.match(chnoRe) || [])[1] || "";
       const tvgId = (line.match(tvgRe) || [])[1] || "";
       const group = ((line.match(grpRe) || [])[1] || "อื่นๆ").split(",")[0].trim();
-      groups.add(group);
       const item = {
         id: name + "|" + url,
-        num,
-        name,
-        url,
-        logo,
-        group,
-        tvgId,
+        num, name, url, logo, group, tvgId,
         key: `${num} ${name} ${group}`.toLowerCase()
       };
       out.push(item);
@@ -679,9 +686,8 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     channels = out;
     channelMap = map;
-    buildChips(groups);
+    statusEl.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#22c55e"></i> ${channels.length} ช่อง`;
     applyFilter();
-    statusEl.innerHTML = `<i class="fa-solid fa-circle-check" style="color:#22c55e"></i> พร้อมรับชม ${channels.length} ช่อง`;
 
     const paramCh = new URLSearchParams(location.search).get("ch");
     if (paramCh && !currentChannel) {
@@ -691,34 +697,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function buildChips(groups) {
-    const frag = document.createDocumentFragment();
-    const items = [
-      { id: "all", label: `ทั้งหมด (${channels.length})` },
-      { id: "__fav", label: "★ โปรด" },
-      { id: "__recent", label: "🕒 ล่าสุด" },
-      ...[...groups].sort().map(g => ({ id: g, label: g }))
-    ];
-    items.forEach(item => {
-      const btn = document.createElement("button");
-      btn.className = "chip" + (currentCat === item.id ? " active" : "");
-      btn.dataset.cat = item.id;
-      btn.textContent = item.label;
-      frag.appendChild(btn);
-    });
-    chipsEl.replaceChildren(frag);
-  }
-
-  chipsEl.addEventListener("click", e => {
-    const btn = e.target.closest(".chip");
-    if (!btn || btn.dataset.cat === currentCat) return;
-    currentCat = btn.dataset.cat;
-    chipsEl.querySelectorAll(".chip").forEach(c => c.classList.toggle("active", c === btn));
-    applyFilter();
-  });
-
   // ---------- EPG ----------
-  // แปลงเวลา XMLTV เช่น "20261207080100 +0700" เป็น timestamp (ms)
   function parseXmltvTime(str) {
     const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-]\d{4})?/.exec(str || "");
     if (!m) return NaN;
@@ -759,6 +738,15 @@ document.addEventListener("DOMContentLoaded", () => {
       if (epgStatus !== "ok") epgStatus = "error";
     }
     renderEpg();
+    renderCurrentPrograms();
+  }
+
+  function currentProgram(ch) {
+    if (!ch || !ch.tvgId) return null;
+    const arr = epgData.get(ch.tvgId);
+    if (!arr) return null;
+    const now = Date.now();
+    return arr.find(p => p.s <= now && now < p.e) || null;
   }
 
   function fmtTime(ms) {
@@ -773,61 +761,54 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function renderEpg() {
     if (!currentChannel) {
-      epgBody.innerHTML = '<div class="epg-empty">เลือกช่องเพื่อดูผังรายการ</div>';
+      epgStrip.innerHTML = '<div class="epg-empty">เลือกช่องเพื่อดูผังรายการ</div>';
+      epgDesc.textContent = "";
       return;
     }
     if (epgStatus === "loading") {
-      epgBody.innerHTML = '<div class="epg-empty"><i class="fa-solid fa-spinner fa-spin"></i> กำลังโหลดผังรายการ...</div>';
+      epgStrip.innerHTML = '<div class="epg-empty"><i class="fa-solid fa-spinner fa-spin"></i> กำลังโหลดผังรายการ...</div>';
       return;
     }
     if (epgStatus === "error") {
-      epgBody.innerHTML = '<div class="epg-empty"><i class="fa-solid fa-circle-exclamation"></i> ยังไม่สามารถโหลดผังรายการได้</div>';
+      epgStrip.innerHTML = '<div class="epg-empty"><i class="fa-solid fa-circle-exclamation"></i> ยังไม่สามารถโหลดผังรายการได้</div>';
       return;
     }
 
     const arr = epgData.get(currentChannel.tvgId) || [];
     if (!arr.length) {
-      epgBody.innerHTML = `<div class="epg-empty">ช่อง "${escapeHtml(currentChannel.name)}" ยังไม่มีข้อมูลผังรายการ</div>`;
+      epgStrip.innerHTML = `<div class="epg-empty">ช่อง "${escapeHtml(currentChannel.name)}" ยังไม่มีข้อมูลผังรายการ</div>`;
+      epgDesc.textContent = "";
       return;
     }
 
     const now = Date.now();
-    const cur = arr.find(p => p.s <= now && now < p.e);
-    const curIdx = cur ? arr.indexOf(cur) : -1;
-    const next = curIdx >= 0 ? arr[curIdx + 1] : arr.find(p => p.s > now);
-    const upcoming = arr.filter(p => p.s >= (cur ? cur.e : now)).slice(0, 30);
+    const curIdx = arr.findIndex(p => p.s <= now && now < p.e);
+    const anchor = curIdx === -1 ? arr.findIndex(p => p.s > now) : curIdx;
+    const startIdx = Math.max(0, anchor - 2);
+    const slice = arr.slice(startIdx, startIdx + 25);
 
     let html = "";
-    if (cur) {
-      const pct = Math.max(0, Math.min(100, ((now - cur.s) / (cur.e - cur.s)) * 100));
+    let curDesc = "";
+    slice.forEach(p => {
+      const isNow = p.s <= now && now < p.e;
+      const isPast = p.e <= now;
+      const cls = isNow ? "now" : isPast ? "past" : "";
+      const showDay = dayKey(p.s) !== dayKey(now);
+      const pct = isNow ? Math.max(0, Math.min(100, ((now - p.s) / (p.e - p.s)) * 100)) : 0;
+      if (isNow) curDesc = p.d;
       html += `
-        <div class="epg-now">
-          <span class="epg-tag">กำลังออกอากาศ</span>
-          <p class="epg-now-title">${escapeHtml(cur.t)}</p>
-          <div class="epg-time">${fmtTime(cur.s)} – ${fmtTime(cur.e)} น.</div>
-          ${cur.d ? `<div class="epg-desc">${escapeHtml(cur.d)}</div>` : ""}
-          <div class="epg-bar"><span style="width:${pct.toFixed(1)}%"></span></div>
-          ${next ? `<div class="epg-next">ถัดไป: <b>${escapeHtml(next.t)}</b> (${fmtTime(next.s)} น.)</div>` : ""}
+        <div class="epg-block ${cls}">
+          <div class="time">${showDay ? fmtDay(p.s) + " " : ""}${fmtTime(p.s)} – ${fmtTime(p.e)}</div>
+          <div class="name">${escapeHtml(p.t)}</div>
+          ${isNow ? `<div class="epg-bar"><span style="width:${pct.toFixed(1)}%"></span></div>` : ""}
         </div>`;
-    } else if (next) {
-      html += `<div class="epg-now"><span class="epg-tag">ไม่มีรายการในขณะนี้</span>
-        <div class="epg-next">รายการถัดไป: <b>${escapeHtml(next.t)}</b> (${fmtTime(next.s)} น.)</div></div>`;
-    }
+    });
 
-    if (upcoming.length) {
-      const todayKey = dayKey(now);
-      html += `<div class="epg-sub">รายการถัดไป</div><ul class="epg-list">`;
-      for (const p of upcoming) {
-        const showDay = dayKey(p.s) !== todayKey;
-        html += `<li>
-          <span class="t">${fmtTime(p.s)}${showDay ? `<span class="day">${fmtDay(p.s)}</span>` : ""}</span>
-          <span class="n">${escapeHtml(p.t)}</span>
-        </li>`;
-      }
-      html += `</ul>`;
-    }
+    epgStrip.innerHTML = html || '<div class="epg-empty">ไม่มีรายการที่จะออกอากาศต่อ</div>';
+    epgDesc.textContent = curDesc;
 
-    epgBody.innerHTML = html || '<div class="epg-empty">ไม่มีรายการที่จะออกอากาศต่อ</div>';
+    const nowEl = epgStrip.querySelector(".epg-block.now");
+    if (nowEl) epgStrip.scrollLeft = nowEl.offsetLeft - 12;
   }
 
   function escapeHtml(s) {
@@ -839,29 +820,77 @@ document.addEventListener("DOMContentLoaded", () => {
   }
 
   // ---------- Favorites & Recents ----------
-  function toggleFavorite(ch, itemEl) {
-    if (!ch) return;
+  function toggleFavorite(ch) {
     if (favorites.has(ch.id)) favorites.delete(ch.id);
     else favorites.add(ch.id);
     localStorage.setItem(FAV_KEY, JSON.stringify([...favorites]));
-    if (currentCat === "__fav") {
-      applyFilter();
-    } else if (itemEl) {
-      const btn = itemEl.querySelector(".btn-ch-fav");
-      if (btn) {
-        const fav = favorites.has(ch.id);
-        btn.classList.toggle("active", fav);
-        btn.innerHTML = fav ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>';
-      }
-    }
+    if (currentMode === "fav") applyFilter();
+    else renderCurrentPrograms();
   }
 
   function addRecent(ch) {
-    recents = [ch.id, ...recents.filter(id => id !== ch.id)].slice(0, 12);
+    recents = [ch.id, ...recents.filter(id => id !== ch.id)].slice(0, 15);
     localStorage.setItem(RECENT_KEY, JSON.stringify(recents));
   }
 
   // ---------- Rendering ----------
+  function buildItem(ch, index) {
+    const isActive = currentChannel && currentChannel.id === ch.id;
+    const isFav = favorites.has(ch.id);
+    const prog = currentProgram(ch);
+
+    const div = document.createElement("div");
+    div.className = "ch-item" + (isActive ? " is-active" : "");
+    div.dataset.index = index;
+
+    const logo = document.createElement("div");
+    logo.className = "ch-logo";
+    const img = document.createElement("img");
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.alt = "";
+    img.src = ch.logo || FALLBACK_LOGO;
+    img.onerror = () => { img.onerror = null; img.src = FALLBACK_LOGO; };
+    logo.appendChild(img);
+
+    const meta = document.createElement("div");
+    meta.className = "ch-meta";
+
+    const title = document.createElement("div");
+    title.className = "ch-title";
+    title.textContent = prog ? prog.t : ch.name;
+
+    const sub = document.createElement("div");
+    sub.className = "ch-sub";
+    if (ch.num) {
+      const n = document.createElement("span");
+      n.className = "ch-num";
+      n.textContent = ch.num;
+      sub.appendChild(n);
+    }
+    const nm = document.createElement("span");
+    nm.className = "name";
+    nm.textContent = ch.name;
+    sub.appendChild(nm);
+    meta.append(title, sub);
+
+    div.append(logo, meta);
+
+    if (isActive) {
+      const live = document.createElement("span");
+      live.className = "live-badge";
+      live.textContent = "กำลังรับชม";
+      div.appendChild(live);
+    } else {
+      const fav = document.createElement("button");
+      fav.className = "fav-btn" + (isFav ? " active" : "");
+      fav.title = "ปักหมุดช่องโปรด";
+      fav.innerHTML = isFav ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>';
+      div.appendChild(fav);
+    }
+    return div;
+  }
+
   function renderList(items) {
     const token = ++renderToken;
     visible = items;
@@ -870,7 +899,7 @@ document.addEventListener("DOMContentLoaded", () => {
     if (!items.length) {
       const empty = document.createElement("div");
       empty.className = "empty-state";
-      empty.innerHTML = '<i class="fa-solid fa-tv" style="font-size:28px;margin-bottom:8px;display:block;opacity:.5"></i>ไม่พบช่องรายการที่ตรงกับเงื่อนไข';
+      empty.textContent = "ไม่พบช่องที่ตรงกับเงื่อนไข";
       listEl.appendChild(empty);
       return;
     }
@@ -879,48 +908,11 @@ document.addEventListener("DOMContentLoaded", () => {
     function batch() {
       if (token !== renderToken) return;
       const frag = document.createDocumentFragment();
-      const end = Math.min(i + BATCH, items.length);
+      const end = Math.min(i + 40, items.length);
       for (; i < end; i++) {
-        const ch = items[i];
-        const isActive = currentChannel && currentChannel.id === ch.id;
-        const isFav = favorites.has(ch.id);
-
-        const div = document.createElement("div");
-        div.className = "channel-item" + (isActive ? " is-active" : "");
-        div.dataset.index = i;
-        if (isActive) activeEl = div;
-
-        if (ch.num) {
-          const numBadge = document.createElement("span");
-          numBadge.className = "ch-num";
-          numBadge.textContent = ch.num;
-          div.appendChild(numBadge);
-        }
-
-        const img = document.createElement("img");
-        img.loading = "lazy";
-        img.decoding = "async";
-        img.alt = "";
-        img.src = ch.logo || FALLBACK_LOGO;
-        img.onerror = () => { img.onerror = null; img.src = FALLBACK_LOGO; };
-
-        const info = document.createElement("div");
-        info.className = "channel-info";
-        const name = document.createElement("span");
-        name.className = "channel-name";
-        name.textContent = ch.name;
-        const cat = document.createElement("span");
-        cat.className = "channel-category";
-        cat.textContent = ch.group;
-        info.append(name, cat);
-
-        const favBtn = document.createElement("button");
-        favBtn.className = "btn-ch-fav" + (isFav ? " active" : "");
-        favBtn.title = "ปักหมุดช่องโปรด";
-        favBtn.innerHTML = isFav ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>';
-
-        div.append(img, info, favBtn);
-        frag.appendChild(div);
+        const el = buildItem(items[i], i);
+        if (currentChannel && currentChannel.id === items[i].id) activeEl = el;
+        frag.appendChild(el);
       }
       listEl.appendChild(frag);
       if (i < items.length) requestAnimationFrame(batch);
@@ -928,14 +920,24 @@ document.addEventListener("DOMContentLoaded", () => {
     batch();
   }
 
+  function renderCurrentPrograms() {
+    listEl.querySelectorAll(".ch-item").forEach(el => {
+      const ch = visible[+el.dataset.index];
+      if (!ch) return;
+      const prog = currentProgram(ch);
+      const t = el.querySelector(".ch-title");
+      if (t) t.textContent = prog ? prog.t : ch.name;
+    });
+  }
+
   listEl.addEventListener("click", e => {
-    const item = e.target.closest(".channel-item");
+    const item = e.target.closest(".ch-item");
     if (!item) return;
     const ch = visible[+item.dataset.index];
     if (!ch) return;
-    if (e.target.closest(".btn-ch-fav")) {
+    if (e.target.closest(".fav-btn")) {
       e.stopPropagation();
-      toggleFavorite(ch, item);
+      toggleFavorite(ch);
     } else {
       play(ch, item, false);
     }
@@ -944,10 +946,12 @@ document.addEventListener("DOMContentLoaded", () => {
   function applyFilter() {
     const kw = searchEl.value.trim().toLowerCase();
     clearBtn.classList.toggle("visible", kw.length > 0);
+
     let base = channels;
-    if (currentCat === "__fav") base = channels.filter(c => favorites.has(c.id));
-    else if (currentCat === "__recent") base = recents.map(id => channelMap.get(id)).filter(Boolean);
-    else if (currentCat !== "all") base = channels.filter(c => c.group === currentCat);
+    if (currentMode === "fav") base = channels.filter(c => favorites.has(c.id));
+    else if (currentMode === "recent") base = recents.map(id => channelMap.get(id)).filter(Boolean);
+    else if (currentGroup !== "all") base = channels.filter(c => c.group === currentGroup);
+
     renderList(kw ? base.filter(ch => ch.key.includes(kw)) : base);
   }
 
@@ -962,7 +966,7 @@ document.addEventListener("DOMContentLoaded", () => {
     searchEl.focus();
   });
 
-  // ---------- Playback (with Zapping Debounce) ----------
+  // ---------- Playback ----------
   function startStream(ch) {
     const src = ch.url.startsWith("http://")
       ? `${WORKER}/?url=${encodeURIComponent(ch.url)}`
@@ -977,38 +981,34 @@ document.addEventListener("DOMContentLoaded", () => {
     retryCount = 0;
     addRecent(ch);
 
-    if (activeEl) activeEl.classList.remove("is-active");
-    if (el) {
-      el.classList.add("is-active");
-      activeEl = el;
-    } else {
-      const idx = visible.findIndex(c => c.id === ch.id);
-      const targetEl = idx > -1 ? listEl.querySelector(`.channel-item[data-index="${idx}"]`) : null;
-      if (targetEl) {
-        targetEl.classList.add("is-active");
-        targetEl.scrollIntoView({ block: "nearest" });
-        activeEl = targetEl;
-      }
+    const idx = visible.findIndex(c => c.id === ch.id);
+    const target = el || (idx > -1 ? listEl.querySelector(`.ch-item[data-index="${idx}"]`) : null);
+    if (target) {
+      const i = +target.dataset.index;
+      const fresh = buildItem(visible[i], i);
+      target.replaceWith(fresh);
+      activeEl = fresh;
+      fresh.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
+
+    // คืนสถานะปกติให้แถวที่เคยเป็นช่องปัจจุบัน
+    listEl.querySelectorAll(".ch-item.is-active").forEach(old => {
+      if (old !== activeEl) {
+        const i = +old.dataset.index;
+        if (visible[i]) old.replaceWith(buildItem(visible[i], i));
+      }
+    });
 
     overlayEl.classList.add("hidden");
     overlayRetry.classList.add("hidden");
-
-    statusEl.innerHTML = '<i class="fa-solid fa-satellite-dish" style="color:var(--primary)"></i> กำลังเล่น: <b></b>';
+    statusEl.innerHTML = '<i class="fa-solid fa-satellite-dish" style="color:var(--accent)"></i> กำลังเล่น <b></b>';
     statusEl.querySelector("b").textContent = ch.name;
 
     renderEpg();
 
-    if (window.innerWidth <= 900 && !debounceStream) {
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
     clearTimeout(zapTimer);
-    if (debounceStream) {
-      zapTimer = setTimeout(() => startStream(ch), 240);
-    } else {
-      startStream(ch);
-    }
+    if (debounceStream) zapTimer = setTimeout(() => startStream(ch), 240);
+    else startStream(ch);
 
     if ("mediaSession" in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({
@@ -1051,6 +1051,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadPlaylist();
   loadEpg();
   setInterval(renderEpg, 30 * 1000);
+  setInterval(renderCurrentPrograms, 30 * 1000);
   setInterval(loadEpg, 30 * 60 * 1000);
 });
 </script>
