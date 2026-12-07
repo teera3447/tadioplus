@@ -661,6 +661,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let zapTimer = null;
   let stallTimer = null;
   let retryCount = 0;
+  let userPaused = false;
   let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
   let recents = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
   let epgData = new Map();
@@ -681,28 +682,48 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
+  function seekToLiveEdge(forcePlay = false) {
+    if (!player) return;
+    const tech = player.tech && player.tech({ IWillNotUseThisInPlugins: true });
+    const vhs = tech && tech.vhs;
+    if (vhs && typeof vhs.seekable === "function") {
+      const sk = vhs.seekable();
+      if (sk && sk.length > 0) {
+        const edge = sk.end(sk.length - 1);
+        if (edge > 0 && Math.abs(edge - player.currentTime()) > 1.0) {
+          player.currentTime(Math.max(0, edge - 0.35));
+        }
+      }
+    }
+    if ((forcePlay || !userPaused) && player.paused()) {
+      const p = player.play();
+      if (p && typeof p.catch === "function") p.catch(() => {});
+    }
+  }
+
   function armStallRecovery() {
     clearStallTimer();
     stallTimer = setTimeout(() => {
-      if (!currentChannel || !player || player.paused()) return;
+      if (!currentChannel || !player || userPaused) return;
       const tech = player.tech && player.tech({ IWillNotUseThisInPlugins: true });
       const vhs = tech && tech.vhs;
-      // ลองขยับไปขอบบัฟเฟอร์ล่าสุดก่อน หากยังค้างให้รีโหลดสตรีม
       if (vhs && typeof vhs.seekable === "function") {
         const sk = vhs.seekable();
         if (sk && sk.length > 0) {
           const liveEdge = sk.end(sk.length - 1);
-          if (Math.abs(liveEdge - player.currentTime()) > 1.5) {
-            player.currentTime(Math.max(0, liveEdge - 0.5));
+          if (liveEdge > 0 && Math.abs(liveEdge - player.currentTime()) > 1.2) {
+            player.currentTime(Math.max(0, liveEdge - 0.35));
+            const pr = player.play();
+            if (pr && typeof pr.catch === "function") pr.catch(() => {});
             return;
           }
         }
       }
-      if (retryCount < 2) {
+      if (retryCount < 3) {
         retryCount++;
         startStream(currentChannel);
       }
-    }, 6000);
+    }, 3500);
   }
 
   // ---------- ธีม ----------
@@ -762,7 +783,7 @@ document.addEventListener("DOMContentLoaded", () => {
   theaterBtn.addEventListener("click", () => document.body.classList.toggle("theater"));
   epgRefreshBtn.addEventListener("click", () => loadEpg(true));
 
-  // ---------- Player (ปรับแต่งบัฟเฟอร์ให้เริ่มเร็วและลื่นไม่กระตุก) ----------
+  // ---------- Player (บัฟเฟอร์ไว + เกาะขอบสดตลอด) ----------
   function getPlayer() {
     if (player) return player;
     player = videojs("tv-player", {
@@ -779,27 +800,44 @@ document.addEventListener("DOMContentLoaded", () => {
           allowSeeksWithinUnsafeLiveWindow: true,
           limitRenditionByPlayerDimensions: true,
           useDevicePixelRatio: false,
-          bandwidth: 2500000,
-          abrEwmaDefaultEstimate: 2500000,
-          abrBandWidthFactor: 0.9,
-          abrBandWidthUpFactor: 0.7,
-          goalBufferLength: 4,
-          maxBufferLength: 45,
-          maxMaxBufferLength: 60,
-          backBufferLength: 8
+          bandwidth: 3000000,
+          abrEwmaDefaultEstimate: 3000000,
+          abrBandWidthFactor: 0.92,
+          abrBandWidthUpFactor: 0.75,
+          goalBufferLength: 2.5,
+          maxBufferLength: 30,
+          maxMaxBufferLength: 40,
+          backBufferLength: 5
         }
       }
     });
     if (typeof player.hlsQualitySelector === "function") {
       player.hlsQualitySelector({ displayCurrentQuality: true });
     }
+    player.on("play", () => {
+      userPaused = false;
+      seekToLiveEdge(false);
+      armStallRecovery();
+    });
+    player.on("pause", () => {
+      clearStallTimer();
+      // ตรวจว่าเป็น pause จากผู้ใช้หรือจากการบัฟเฟอร์/สลับแท็บ
+      if (!player.seeking() && !document.hidden) {
+        userPaused = true;
+      }
+    });
     player.on("playing", () => {
       retryCount = 0;
+      userPaused = false;
       clearStallTimer();
       overlayEl.classList.add("hidden");
     });
     player.on("canplay", () => {
       clearStallTimer();
+      if (!userPaused && player.paused()) {
+        const pr = player.play();
+        if (pr && typeof pr.catch === "function") pr.catch(() => {});
+      }
     });
     player.on("waiting", () => {
       armStallRecovery();
@@ -809,16 +847,16 @@ document.addEventListener("DOMContentLoaded", () => {
     });
     player.on("ended", () => {
       clearStallTimer();
-      if (currentChannel && retryCount < 2) {
+      if (currentChannel && retryCount < 3) {
         retryCount++;
         startStream(currentChannel);
       }
     });
     player.on("error", () => {
       clearStallTimer();
-      if (currentChannel && retryCount < 2) {
+      if (currentChannel && retryCount < 3) {
         retryCount++;
-        setTimeout(() => startStream(currentChannel), 500);
+        setTimeout(() => startStream(currentChannel), 400);
         return;
       }
       overlayEl.classList.remove("hidden");
@@ -828,8 +866,38 @@ document.addEventListener("DOMContentLoaded", () => {
         : "กรุณาลองใหม่อีกครั้ง";
       overlayRetry.classList.remove("hidden");
     });
+
+    // คอยดึงกลับไปจุดสดหากผู้เล่นถูกดีเลย์เกิน 4 วินาที
+    setInterval(() => {
+      if (!currentChannel || !player || userPaused || player.paused()) return;
+      const tech = player.tech && player.tech({ IWillNotUseThisInPlugins: true });
+      const vhs = tech && tech.vhs;
+      if (vhs && typeof vhs.seekable === "function") {
+        const sk = vhs.seekable();
+        if (sk && sk.length > 0) {
+          const edge = sk.end(sk.length - 1);
+          if (edge > 0 && edge - player.currentTime() > 4.0) {
+            player.currentTime(Math.max(0, edge - 0.35));
+          }
+        }
+      }
+    }, 10000);
+
     return player;
   }
+
+  // กลับเข้าหน้าเว็บหรือเน็ตกลับมาให้เกาะสดอัตโนมัติ
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden && currentChannel && player && !userPaused) {
+      seekToLiveEdge(true);
+    }
+  });
+  window.addEventListener("online", () => {
+    if (currentChannel && !userPaused) {
+      retryCount = 0;
+      startStream(currentChannel);
+    }
+  });
 
   // ---------- Playlist ----------
   async function loadPlaylist() {
@@ -839,7 +907,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 10000);
+      const t = setTimeout(() => ctrl.abort(), 8000);
       const res = await fetch(`${WORKER}/list`, { signal: ctrl.signal });
       clearTimeout(t);
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -1242,13 +1310,12 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---------- Playback ----------
   function startStream(ch) {
     clearStallTimer();
+    userPaused = false;
     const src = ch.url.startsWith("http://")
       ? `${WORKER}/?url=${encodeURIComponent(ch.url)}`
       : ch.url;
     const p = getPlayer();
-    p.reset();
     p.src({ src, type: "application/x-mpegURL" });
-    p.load();
     const playPromise = p.play();
     if (playPromise && typeof playPromise.catch === "function") {
       playPromise.catch(() => {});
@@ -1259,6 +1326,7 @@ document.addEventListener("DOMContentLoaded", () => {
   function play(ch, el, debounceStream = false) {
     currentChannel = ch;
     retryCount = 0;
+    userPaused = false;
     addRecent(ch);
 
     const idx = visible.findIndex(c => c.id === ch.id);
@@ -1286,7 +1354,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderEpg();
 
     clearTimeout(zapTimer);
-    if (debounceStream) zapTimer = setTimeout(() => startStream(ch), 140);
+    if (debounceStream) zapTimer = setTimeout(() => startStream(ch), 100);
     else startStream(ch);
 
     if ("mediaSession" in navigator) {
@@ -1308,7 +1376,12 @@ document.addEventListener("DOMContentLoaded", () => {
     play(visible[nextIdx], null, true);
   }
 
-  overlayRetry.addEventListener("click", () => { if (currentChannel) startStream(currentChannel); });
+  overlayRetry.addEventListener("click", () => {
+    if (currentChannel) {
+      retryCount = 0;
+      startStream(currentChannel);
+    }
+  });
 
   document.addEventListener("keydown", e => {
     const tag = document.activeElement.tagName;
