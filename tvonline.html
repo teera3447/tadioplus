@@ -84,7 +84,7 @@ body{
   display:flex;
   flex-direction:column;
   overflow:hidden;
-  transition:background-color .25s,color .25s;
+  transition:background-color .15s,color .15s;
   -webkit-tap-highlight-color:transparent;
 }
 button,a,.ch-item,.epg-block{touch-action:manipulation}
@@ -125,7 +125,7 @@ header{
   padding:8px 14px;
   border-radius:999px;
   cursor:pointer;
-  transition:background-color .15s,color .15s;
+  transition:background-color .1s,color .1s;
   white-space:nowrap;
 }
 .nav a.nav-home:hover{background:var(--nav-hover);color:var(--text)}
@@ -138,7 +138,7 @@ header{
   padding:8px 16px;
   border-radius:999px;
   cursor:pointer;
-  transition:background-color .15s,color .15s;
+  transition:background-color .1s,color .1s;
   white-space:nowrap;
 }
 .nav button:hover{background:var(--nav-hover);color:var(--text)}
@@ -276,7 +276,7 @@ header{
   gap:8px;
   overflow-x:auto;
   padding-bottom:6px;
-  scroll-behavior:smooth;
+  scroll-behavior:auto;
   -webkit-overflow-scrolling:touch;
   scrollbar-width:thin;
   scrollbar-color:var(--input-border) transparent;
@@ -306,7 +306,7 @@ header{
 .epg-block.now{background:var(--now-bg);color:var(--now-text);min-width:260px}
 .epg-block.now .time{color:rgba(255,255,255,.85)}
 .epg-bar{height:4px;background:rgba(255,255,255,.3);border-radius:999px;margin-top:8px;overflow:hidden}
-.epg-bar span{display:block;height:100%;width:0;background:#fff;transition:width .6s linear}
+.epg-bar span{display:block;height:100%;width:0;background:#fff;transition:width .4s linear}
 .epg-empty{color:var(--muted);font-size:13px;padding:16px 4px}
 .epg-desc{
   margin-top:14px;
@@ -394,10 +394,8 @@ header{
   padding:10px 12px;
   border-radius:12px;
   cursor:pointer;
-  transition:background-color .15s;
+  transition:background-color .1s;
   position:relative;
-  contain-intrinsic-size:0 92px;
-  content-visibility:auto;
 }
 .ch-item:hover{background:var(--card-hover)}
 .ch-item.is-active{background:var(--card-active)}
@@ -701,20 +699,20 @@ document.addEventListener("DOMContentLoaded", () => {
     const vhs = tech && tech.vhs;
     if (!vhs) return;
     if (slow) {
-      vhs.goalBufferLength = 1.2;
-      vhs.maxBufferLength = 18;
-      vhs.maxMaxBufferLength = 24;
-      vhs.backBufferLength = 3;
+      vhs.goalBufferLength = 0.8;
+      vhs.maxBufferLength = 15;
+      vhs.maxMaxBufferLength = 20;
+      vhs.backBufferLength = 2;
       if (vhs.playlistSelector_) {
-        vhs.playlistSelector_.bandwidth = 1800000;
+        vhs.playlistSelector_.bandwidth = 1600000;
       }
     } else {
-      vhs.goalBufferLength = 2.5;
-      vhs.maxBufferLength = 30;
-      vhs.maxMaxBufferLength = 40;
-      vhs.backBufferLength = 5;
+      vhs.goalBufferLength = 1.8;
+      vhs.maxBufferLength = 24;
+      vhs.maxMaxBufferLength = 35;
+      vhs.backBufferLength = 4;
       if (vhs.playlistSelector_) {
-        vhs.playlistSelector_.bandwidth = 3000000;
+        vhs.playlistSelector_.bandwidth = 3500000;
       }
     }
   }
@@ -727,8 +725,8 @@ document.addEventListener("DOMContentLoaded", () => {
       const sk = vhs.seekable();
       if (sk && sk.length > 0) {
         const edge = sk.end(sk.length - 1);
-        if (edge > 0 && Math.abs(edge - player.currentTime()) > 1.0) {
-          player.currentTime(Math.max(0, edge - 0.35));
+        if (edge > 0 && Math.abs(edge - player.currentTime()) > 0.8) {
+          player.currentTime(Math.max(0, edge - 0.25));
         }
       }
     }
@@ -740,7 +738,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
   function armStallRecovery(slow = false) {
     clearStallTimer();
-    const delay = slow ? 2200 : 3500;
+    const delay = slow ? 1600 : 2600;
     stallTimer = setTimeout(() => {
       if (!currentChannel || !player || userPaused) return;
       const tech = player.tech && player.tech({ IWillNotUseThisInPlugins: true });
@@ -749,8 +747,8 @@ document.addEventListener("DOMContentLoaded", () => {
         const sk = vhs.seekable();
         if (sk && sk.length > 0) {
           const liveEdge = sk.end(sk.length - 1);
-          if (liveEdge > 0 && Math.abs(liveEdge - player.currentTime()) > 1.2) {
-            player.currentTime(Math.max(0, liveEdge - 0.35));
+          if (liveEdge > 0 && Math.abs(liveEdge - player.currentTime()) > 1.0) {
+            player.currentTime(Math.max(0, liveEdge - 0.25));
             const pr = player.play();
             if (pr && typeof pr.catch === "function") pr.catch(() => {});
             return;
@@ -821,14 +819,14 @@ document.addEventListener("DOMContentLoaded", () => {
   theaterBtn.addEventListener("click", () => document.body.classList.toggle("theater"));
   epgRefreshBtn.addEventListener("click", () => loadEpg(true));
 
-  // ---------- Player (บัฟเฟอร์ไว + เกาะขอบสดตลอด) ----------
+  // ---------- Player (เริ่มไว + บัฟเฟอร์ลื่น + เกาะขอบสดตลอด) ----------
   function getPlayer() {
     if (player) return player;
     player = videojs("tv-player", {
       autoplay: false,
       preload: "auto",
       liveui: true,
-      inactivityTimeout: 2500,
+      inactivityTimeout: 2000,
       html5: {
         vhs: {
           overrideNative: true,
@@ -838,14 +836,14 @@ document.addEventListener("DOMContentLoaded", () => {
           allowSeeksWithinUnsafeLiveWindow: true,
           limitRenditionByPlayerDimensions: true,
           useDevicePixelRatio: false,
-          bandwidth: 3000000,
-          abrEwmaDefaultEstimate: 3000000,
+          bandwidth: 3500000,
+          abrEwmaDefaultEstimate: 3500000,
           abrBandWidthFactor: 0.92,
-          abrBandWidthUpFactor: 0.75,
-          goalBufferLength: 2.5,
-          maxBufferLength: 30,
-          maxMaxBufferLength: 40,
-          backBufferLength: 5
+          abrBandWidthUpFactor: 0.8,
+          goalBufferLength: 1.8,
+          maxBufferLength: 24,
+          maxMaxBufferLength: 35,
+          backBufferLength: 4
         }
       }
     });
@@ -893,7 +891,7 @@ document.addEventListener("DOMContentLoaded", () => {
       clearStallTimer();
       if (currentChannel && retryCount < 3) {
         retryCount++;
-        setTimeout(() => startStream(currentChannel), 400);
+        setTimeout(() => startStream(currentChannel), 250);
         return;
       }
       overlayEl.classList.remove("hidden");
@@ -904,7 +902,7 @@ document.addEventListener("DOMContentLoaded", () => {
       overlayRetry.classList.remove("hidden");
     });
 
-    // คอยดึงกลับไปจุดสดหากผู้เล่นถูกดีเลย์เกิน 4 วินาที
+    // คอยดึงกลับไปจุดสดหากผู้เล่นถูกดีเลย์เกิน 3 วินาที
     setInterval(() => {
       if (!currentChannel || !player || userPaused || player.paused()) return;
       const tech = player.tech && player.tech({ IWillNotUseThisInPlugins: true });
@@ -913,12 +911,12 @@ document.addEventListener("DOMContentLoaded", () => {
         const sk = vhs.seekable();
         if (sk && sk.length > 0) {
           const edge = sk.end(sk.length - 1);
-          if (edge > 0 && edge - player.currentTime() > 4.0) {
-            player.currentTime(Math.max(0, edge - 0.35));
+          if (edge > 0 && edge - player.currentTime() > 3.0) {
+            player.currentTime(Math.max(0, edge - 0.25));
           }
         }
       }
-    }, 10000);
+    }, 8000);
 
     return player;
   }
@@ -944,7 +942,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     try {
       const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 8000);
+      const t = setTimeout(() => ctrl.abort(), 6000);
       const res = await fetch(`${WORKER}/list`, { signal: ctrl.signal });
       clearTimeout(t);
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -1069,33 +1067,44 @@ document.addEventListener("DOMContentLoaded", () => {
     return [];
   }
 
+  function readEpgCache() {
+    try {
+      const raw = sessionStorage.getItem(EPG_CACHE_KEY) || localStorage.getItem(EPG_CACHE_KEY);
+      if (!raw) return null;
+      const parsed = JSON.parse(raw);
+      if (parsed && Date.now() - parsed.ts < EPG_CACHE_TTL && parsed.xml) return parsed;
+    } catch (_) {}
+    return null;
+  }
+
+  function writeEpgCache(ts, xml) {
+    const payload = JSON.stringify({ ts, xml });
+    try { sessionStorage.setItem(EPG_CACHE_KEY, payload); } catch (_) {}
+    try { localStorage.setItem(EPG_CACHE_KEY, payload); } catch (_) {}
+  }
+
   async function loadEpg(force = false) {
     if (force) {
       epgStatus = "loading";
       epgUpdated.textContent = "กำลังโหลด...";
       renderEpg();
     } else {
-      try {
-        const rawCache = sessionStorage.getItem(EPG_CACHE_KEY);
-        if (rawCache) {
-          const { ts, xml } = JSON.parse(rawCache);
-          if (Date.now() - ts < EPG_CACHE_TTL && xml) {
-            const { map, alias } = parseEpgXml(xml);
-            epgData = map;
-            epgAliasMap = alias;
-            epgStatus = "ok";
-            epgUpdated.textContent = "อัปเดต " + fmtTime(ts) + " น.";
-            renderEpg();
-            renderCurrentPrograms();
-            return;
-          }
-        }
-      } catch (_) {}
+      const cached = readEpgCache();
+      if (cached) {
+        const { map, alias } = parseEpgXml(cached.xml);
+        epgData = map;
+        epgAliasMap = alias;
+        epgStatus = "ok";
+        epgUpdated.textContent = "อัปเดต " + fmtTime(cached.ts) + " น.";
+        renderEpg();
+        renderCurrentPrograms();
+        return;
+      }
     }
 
     try {
       const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 30000);
+      const t = setTimeout(() => ctrl.abort(), 20000);
       const res = await fetch(EPG_URL, { signal: ctrl.signal, cache: "no-cache" });
       clearTimeout(t);
       if (!res.ok) throw new Error("HTTP " + res.status);
@@ -1108,9 +1117,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
       const now = Date.now();
       epgUpdated.textContent = "อัปเดต " + fmtTime(now) + " น.";
-      try {
-        sessionStorage.setItem(EPG_CACHE_KEY, JSON.stringify({ ts: now, xml }));
-      } catch (_) {}
+      writeEpgCache(now, xml);
     } catch (err) {
       console.error("EPG load failed:", err);
       if (epgStatus !== "ok") epgStatus = "error";
@@ -1282,11 +1289,20 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    let i = 0;
+    const firstFrag = document.createDocumentFragment();
+    const initialEnd = Math.min(24, items.length);
+    for (let j = 0; j < initialEnd; j++) {
+      const el = buildItem(items[j], j);
+      if (currentChannel && currentChannel.id === items[j].id) activeEl = el;
+      firstFrag.appendChild(el);
+    }
+    listEl.appendChild(firstFrag);
+
+    let i = initialEnd;
     function batch() {
-      if (token !== renderToken) return;
+      if (token !== renderToken || i >= items.length) return;
       const frag = document.createDocumentFragment();
-      const end = Math.min(i + 40, items.length);
+      const end = Math.min(i + 60, items.length);
       for (; i < end; i++) {
         const el = buildItem(items[i], i);
         if (currentChannel && currentChannel.id === items[i].id) activeEl = el;
@@ -1295,7 +1311,7 @@ document.addEventListener("DOMContentLoaded", () => {
       listEl.appendChild(frag);
       if (i < items.length) requestAnimationFrame(batch);
     }
-    batch();
+    if (i < items.length) requestAnimationFrame(batch);
   }
 
   function renderCurrentPrograms() {
@@ -1336,7 +1352,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let searchTimer;
   searchEl.addEventListener("input", () => {
     clearTimeout(searchTimer);
-    searchTimer = setTimeout(applyFilter, 180);
+    searchTimer = setTimeout(applyFilter, 80);
   });
   clearBtn.addEventListener("click", () => {
     searchEl.value = "";
@@ -1355,13 +1371,13 @@ document.addEventListener("DOMContentLoaded", () => {
     const p = getPlayer();
     applyVhsProfile(slow);
     p.src({ src, type: "application/x-mpegURL" });
+    p.load();
     const playPromise = p.play();
     if (playPromise && typeof playPromise.catch === "function") {
       playPromise.catch(() => {});
     }
     armStallRecovery(slow);
 
-    // หากสตรีมที่โหลดช้ายังไม่เริ่มเล่นภายในเวลาที่กำหนด ให้รีโหลดใหม่ทันที
     startupWatchTimer = setTimeout(() => {
       if (!currentChannel || currentChannel.id !== ch.id || userPaused) return;
       if (p.paused() || p.readyState() < 2) {
@@ -1370,7 +1386,7 @@ document.addEventListener("DOMContentLoaded", () => {
           startStream(ch);
         }
       }
-    }, slow ? 4500 : 7000);
+    }, slow ? 3200 : 5000);
   }
 
   function play(ch, el, debounceStream = false) {
@@ -1386,7 +1402,7 @@ document.addEventListener("DOMContentLoaded", () => {
       const fresh = buildItem(visible[i], i);
       target.replaceWith(fresh);
       activeEl = fresh;
-      fresh.scrollIntoView({ block: "nearest", behavior: "smooth" });
+      fresh.scrollIntoView({ block: "nearest", behavior: "auto" });
     }
 
     listEl.querySelectorAll(".ch-item.is-active").forEach(old => {
@@ -1404,7 +1420,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderEpg();
 
     clearTimeout(zapTimer);
-    if (debounceStream) zapTimer = setTimeout(() => startStream(ch), 100);
+    if (debounceStream) zapTimer = setTimeout(() => startStream(ch), 60);
     else startStream(ch);
 
     if ("mediaSession" in navigator) {
