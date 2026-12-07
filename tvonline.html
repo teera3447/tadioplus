@@ -7,6 +7,8 @@
 <link rel="preconnect" href="https://tadioplus.vercel.app" crossorigin>
 <link rel="preconnect" href="https://iptv.tadioplus.workers.dev" crossorigin>
 <link rel="preconnect" href="https://iptv-tools.txdxxplus2.workers.dev" crossorigin>
+<link rel="preconnect" href="https://live-us1.thaimomo.com" crossorigin>
+<link rel="preconnect" href="https://lb1-live-mv.v2h-cdn.com" crossorigin>
 <link rel="preconnect" href="https://vjs.zencdn.net" crossorigin>
 <link rel="preconnect" href="https://unpkg.com" crossorigin>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -619,6 +621,7 @@ document.addEventListener("DOMContentLoaded", () => {
   const WORKER = "https://iptv.tadioplus.workers.dev";
   const TOOLS = "https://iptv-tools.txdxxplus2.workers.dev";
   const EPG_URL = TOOLS + "/epg.xml";
+  const SLOW_STREAM_HOSTS = ["live-us1.thaimomo.com", "lb1-live-mv.v2h-cdn.com"];
   const CACHE_KEY = "tadioplus_tv_cache_v3";
   const EPG_CACHE_KEY = "tadioplus_epg_cache_v1";
   const EPG_CACHE_TTL = 30 * 60 * 1000;
@@ -660,6 +663,7 @@ document.addEventListener("DOMContentLoaded", () => {
   let activeEl = null;
   let zapTimer = null;
   let stallTimer = null;
+  let startupWatchTimer = null;
   let retryCount = 0;
   let userPaused = false;
   let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
@@ -667,6 +671,11 @@ document.addEventListener("DOMContentLoaded", () => {
   let epgData = new Map();
   let epgAliasMap = new Map();
   let epgStatus = "loading";
+
+  function isSlowStream(url) {
+    const target = String(url || "").toLowerCase();
+    return SLOW_STREAM_HOSTS.some(h => target.includes(h));
+  }
 
   function normalizeKey(str) {
     return String(str || "")
@@ -679,6 +688,34 @@ document.addEventListener("DOMContentLoaded", () => {
     if (stallTimer) {
       clearTimeout(stallTimer);
       stallTimer = null;
+    }
+    if (startupWatchTimer) {
+      clearTimeout(startupWatchTimer);
+      startupWatchTimer = null;
+    }
+  }
+
+  function applyVhsProfile(slow) {
+    if (!player) return;
+    const tech = player.tech && player.tech({ IWillNotUseThisInPlugins: true });
+    const vhs = tech && tech.vhs;
+    if (!vhs) return;
+    if (slow) {
+      vhs.goalBufferLength = 1.2;
+      vhs.maxBufferLength = 18;
+      vhs.maxMaxBufferLength = 24;
+      vhs.backBufferLength = 3;
+      if (vhs.playlistSelector_) {
+        vhs.playlistSelector_.bandwidth = 1800000;
+      }
+    } else {
+      vhs.goalBufferLength = 2.5;
+      vhs.maxBufferLength = 30;
+      vhs.maxMaxBufferLength = 40;
+      vhs.backBufferLength = 5;
+      if (vhs.playlistSelector_) {
+        vhs.playlistSelector_.bandwidth = 3000000;
+      }
     }
   }
 
@@ -701,8 +738,9 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   }
 
-  function armStallRecovery() {
+  function armStallRecovery(slow = false) {
     clearStallTimer();
+    const delay = slow ? 2200 : 3500;
     stallTimer = setTimeout(() => {
       if (!currentChannel || !player || userPaused) return;
       const tech = player.tech && player.tech({ IWillNotUseThisInPlugins: true });
@@ -723,7 +761,7 @@ document.addEventListener("DOMContentLoaded", () => {
         retryCount++;
         startStream(currentChannel);
       }
-    }, 3500);
+    }, delay);
   }
 
   // ---------- ธีม ----------
@@ -817,11 +855,10 @@ document.addEventListener("DOMContentLoaded", () => {
     player.on("play", () => {
       userPaused = false;
       seekToLiveEdge(false);
-      armStallRecovery();
+      armStallRecovery(currentChannel ? isSlowStream(currentChannel.url) : false);
     });
     player.on("pause", () => {
       clearStallTimer();
-      // ตรวจว่าเป็น pause จากผู้ใช้หรือจากการบัฟเฟอร์/สลับแท็บ
       if (!player.seeking() && !document.hidden) {
         userPaused = true;
       }
@@ -840,10 +877,10 @@ document.addEventListener("DOMContentLoaded", () => {
       }
     });
     player.on("waiting", () => {
-      armStallRecovery();
+      armStallRecovery(currentChannel ? isSlowStream(currentChannel.url) : false);
     });
     player.on("stalled", () => {
-      armStallRecovery();
+      armStallRecovery(currentChannel ? isSlowStream(currentChannel.url) : false);
     });
     player.on("ended", () => {
       clearStallTimer();
@@ -1311,16 +1348,29 @@ document.addEventListener("DOMContentLoaded", () => {
   function startStream(ch) {
     clearStallTimer();
     userPaused = false;
+    const slow = isSlowStream(ch.url);
     const src = ch.url.startsWith("http://")
       ? `${WORKER}/?url=${encodeURIComponent(ch.url)}`
       : ch.url;
     const p = getPlayer();
+    applyVhsProfile(slow);
     p.src({ src, type: "application/x-mpegURL" });
     const playPromise = p.play();
     if (playPromise && typeof playPromise.catch === "function") {
       playPromise.catch(() => {});
     }
-    armStallRecovery();
+    armStallRecovery(slow);
+
+    // หากสตรีมที่โหลดช้ายังไม่เริ่มเล่นภายในเวลาที่กำหนด ให้รีโหลดใหม่ทันที
+    startupWatchTimer = setTimeout(() => {
+      if (!currentChannel || currentChannel.id !== ch.id || userPaused) return;
+      if (p.paused() || p.readyState() < 2) {
+        if (retryCount < 3) {
+          retryCount++;
+          startStream(ch);
+        }
+      }
+    }, slow ? 4500 : 7000);
   }
 
   function play(ch, el, debounceStream = false) {
