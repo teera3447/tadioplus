@@ -2,8 +2,9 @@
 <html lang="th">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 <title>Tadio+ TV - ดูทีวีออนไลน์ 24 ชั่วโมง</title>
+<link rel="preconnect" href="https://tadioplus.vercel.app" crossorigin>
 <link rel="preconnect" href="https://iptv.tadioplus.workers.dev" crossorigin>
 <link rel="preconnect" href="https://iptv-tools.txdxxplus2.workers.dev" crossorigin>
 <link rel="preconnect" href="https://vjs.zencdn.net" crossorigin>
@@ -82,7 +83,9 @@ body{
   flex-direction:column;
   overflow:hidden;
   transition:background-color .25s,color .25s;
+  -webkit-tap-highlight-color:transparent;
 }
+button,a,.ch-item,.epg-block{touch-action:manipulation}
 
 /* ---------- Header ---------- */
 header{
@@ -95,16 +98,35 @@ header{
   gap:16px;
 }
 .brand{
-  display:flex;
+  display:inline-flex;
   align-items:center;
   gap:8px;
   font-weight:600;
   font-size:18px;
   letter-spacing:.3px;
   color:var(--text);
+  text-decoration:none;
+  width:fit-content;
 }
 .brand i{color:var(--accent)}
-.nav{display:flex;gap:6px}
+.nav{display:flex;align-items:center;gap:6px}
+.nav a.nav-home{
+  display:inline-flex;
+  align-items:center;
+  gap:6px;
+  text-decoration:none;
+  border:none;
+  background:transparent;
+  color:var(--text-2);
+  font:inherit;
+  font-size:14px;
+  padding:8px 14px;
+  border-radius:999px;
+  cursor:pointer;
+  transition:background-color .15s,color .15s;
+  white-space:nowrap;
+}
+.nav a.nav-home:hover{background:var(--nav-hover);color:var(--text)}
 .nav button{
   border:none;
   background:transparent;
@@ -123,7 +145,7 @@ header{
   display:flex;
   justify-content:flex-end;
   align-items:center;
-  gap:12px;
+  gap:10px;
 }
 .icon-btn{
   background:none;
@@ -131,11 +153,15 @@ header{
   color:var(--text);
   font-size:17px;
   cursor:pointer;
-  padding:6px;
+  width:38px;
+  height:38px;
+  display:inline-flex;
+  align-items:center;
+  justify-content:center;
   line-height:1;
-  border-radius:8px;
+  border-radius:10px;
 }
-.icon-btn:hover{color:var(--accent)}
+.icon-btn:hover{color:var(--accent);background:var(--nav-hover)}
 .avatar{
   width:34px;
   height:34px;
@@ -146,6 +172,7 @@ header{
   justify-content:center;
   color:var(--accent);
   font-size:16px;
+  flex-shrink:0;
 }
 
 /* ---------- Layout ---------- */
@@ -170,7 +197,7 @@ header{
   width:100%;
   aspect-ratio:16 / 9;
   background:#000;
-  border-radius:6px;
+  border-radius:8px;
   overflow:hidden;
 }
 .video-js{
@@ -223,15 +250,32 @@ header{
   font-size:12px;
   color:var(--muted);
   margin-bottom:8px;
+  gap:8px;
 }
 .epg-meta .epg-title-label{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--text-2)}
 .epg-meta .epg-title-label i{color:var(--accent)}
+.epg-right{display:flex;align-items:center;gap:8px;flex-shrink:0}
+.epg-refresh{
+  background:none;
+  border:1px solid var(--chip-border);
+  color:var(--muted);
+  border-radius:8px;
+  padding:4px 10px;
+  font:inherit;
+  font-size:12px;
+  cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
+}
+.epg-refresh:hover{border-color:var(--accent);color:var(--accent)}
 .epg-strip{
   display:flex;
   gap:8px;
   overflow-x:auto;
   padding-bottom:6px;
   scroll-behavior:smooth;
+  -webkit-overflow-scrolling:touch;
   scrollbar-width:thin;
   scrollbar-color:var(--input-border) transparent;
 }
@@ -284,6 +328,7 @@ header{
   flex-direction:column;
   gap:10px;
   flex-shrink:0;
+  background:var(--panel);
 }
 .status-text{font-size:12px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .status-text b{color:var(--text);font-weight:500}
@@ -291,8 +336,8 @@ header{
 .search-box i{position:absolute;left:12px;top:50%;transform:translateY(-50%);color:var(--muted);font-size:13px;pointer-events:none}
 .search-box input{
   width:100%;
-  padding:9px 34px;
-  border-radius:8px;
+  padding:10px 36px;
+  border-radius:10px;
   border:1px solid var(--input-border);
   background:var(--input-bg);
   color:var(--text);
@@ -310,20 +355,23 @@ header{
   border:none;
   color:var(--muted);
   cursor:pointer;
-  padding:4px;
+  padding:6px;
   display:none;
 }
 .btn-clear.visible{display:block}
-.filter-chips{display:flex;gap:6px}
+.filter-chips{display:flex;gap:8px;flex-wrap:wrap}
 .chip{
   border:1px solid var(--chip-border);
   background:transparent;
   color:var(--text-2);
   font:inherit;
   font-size:12px;
-  padding:4px 11px;
+  padding:6px 13px;
   border-radius:999px;
   cursor:pointer;
+  display:inline-flex;
+  align-items:center;
+  gap:5px;
 }
 .chip:hover{border-color:var(--accent)}
 .chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
@@ -333,6 +381,7 @@ header{
   min-height:0;
   overflow-y:auto;
   padding:4px 8px 16px;
+  -webkit-overflow-scrolling:touch;
   scrollbar-width:thin;
   scrollbar-color:var(--input-border) transparent;
 }
@@ -351,8 +400,8 @@ header{
 .ch-item:hover{background:var(--card-hover)}
 .ch-item.is-active{background:var(--card-active)}
 .ch-logo{
-  width:78px;
-  height:78px;
+  width:72px;
+  height:72px;
   border-radius:50%;
   background:var(--logo-bg);
   display:flex;
@@ -410,41 +459,106 @@ header{
   border:none;
   color:var(--muted);
   cursor:pointer;
-  font-size:14px;
-  padding:4px;
+  font-size:15px;
+  padding:8px;
   flex-shrink:0;
 }
 .fav-btn:hover,.fav-btn.active{color:var(--accent)}
 .empty-state{text-align:center;padding:40px 16px;color:var(--muted);font-size:14px}
 
-/* ---------- Theater ---------- */
+.back-top-btn{
+  display:none;
+  position:fixed;
+  right:16px;
+  bottom:calc(16px + env(safe-area-inset-bottom));
+  z-index:30;
+  border:none;
+  border-radius:999px;
+  background:var(--accent);
+  color:#fff;
+  font:inherit;
+  font-size:13px;
+  font-weight:500;
+  padding:10px 16px;
+  box-shadow:0 6px 20px rgba(0,0,0,.35);
+  cursor:pointer;
+  align-items:center;
+  gap:6px;
+}
+.back-top-btn.show{display:inline-flex}
+
 body.theater #app{grid-template-columns:minmax(0,1fr) 0;gap:0;padding-left:0}
 body.theater #sidebar{display:none}
 body.theater #main{padding-right:24px}
 
-/* ---------- Mobile ---------- */
-@media(max-width:1000px){
+@media(max-width:1024px){
+  :root{--side-w:340px}
+  #app{gap:16px;padding-left:16px}
+}
+@media(max-width:860px){
   body{height:auto;min-height:100%;overflow-y:auto}
-  header{grid-template-columns:auto 1fr auto;padding:0 14px}
-  .nav{overflow-x:auto;scrollbar-width:none;justify-content:flex-start}
-  .nav::-webkit-scrollbar{display:none}
-  .nav button{padding:7px 12px;font-size:13px}
-  #app{grid-template-columns:1fr;gap:0;padding:0;overflow:visible;flex:none}
-  #main{overflow:visible;padding:0 0 16px}
-  #player-wrapper{border-radius:0}
-  .epg-section{padding:0 14px}
-  #sidebar{border-left:none;border-top:1px solid var(--border);margin-top:12px}
-  #channel-list{overflow:visible;padding:4px 10px 16px}
-  .ch-logo{width:64px;height:64px}
+  header{
+    position:sticky;
+    top:0;
+    z-index:20;
+    background:var(--bg);
+    border-bottom:1px solid var(--border);
+    grid-template-columns:auto 1fr auto;
+    padding:0 12px;
+    gap:10px;
+    height:54px;
+  }
+  .brand{font-size:16px}
   .brand span{display:none}
+  .nav{overflow-x:auto;scrollbar-width:none;justify-content:flex-start;gap:4px}
+  .nav::-webkit-scrollbar{display:none}
+  .nav a.nav-home,.nav button{padding:6px 12px;font-size:13px}
+  .header-right{gap:4px}
+  .icon-btn{width:34px;height:34px;font-size:16px}
+  .avatar{width:30px;height:30px;font-size:14px}
   .icon-btn.theater-btn{display:none}
+
+  #app{grid-template-columns:1fr;gap:0;padding:0;overflow:visible;flex:none}
+  #main{overflow:visible;padding:0 0 12px}
+  #player-wrapper{
+    position:sticky;
+    top:54px;
+    z-index:15;
+    border-radius:0;
+  }
+  .player-overlay i.hero-icon{font-size:32px}
+  .player-overlay h2{font-size:16px}
+  .player-overlay p{font-size:12px}
+
+  .epg-section{padding:0 12px;margin-top:12px}
+  .epg-block{min-width:150px;max-width:220px;padding:9px 12px}
+  .epg-block.now{min-width:210px}
+  .epg-desc{margin-top:10px;font-size:12.5px}
+
+  #sidebar{border-left:none;border-top:1px solid var(--border);margin-top:8px}
+  .side-top{
+    position:sticky;
+    top:calc(54px + 56.25vw);
+    z-index:14;
+    padding:10px 12px;
+    gap:8px;
+    border-bottom:1px solid var(--border);
+  }
+  .search-box input{font-size:16px;padding:9px 34px}
+  #channel-list{overflow:visible;padding:6px 8px 76px}
+  .ch-item{padding:9px 10px;gap:12px}
+  .ch-logo{width:56px;height:56px}
+  .ch-title{font-size:14px}
+  .ch-sub{font-size:12px}
 }
 </style>
 </head>
 <body>
 <header>
-  <div class="brand"><i class="fa-solid fa-play"></i><span>Tadio+ TV</span></div>
-  <nav class="nav" id="nav"></nav>
+  <a class="brand" href="https://tadioplus.vercel.app/"><i class="fa-solid fa-play"></i><span>Tadio+ TV</span></a>
+  <nav class="nav" id="nav">
+    <a class="nav-home" href="https://tadioplus.vercel.app/" title="กลับหน้าหลัก Tadio+"><i class="fa-solid fa-house"></i><span>หน้าหลัก</span></a>
+  </nav>
   <div class="header-right">
     <button class="icon-btn" id="theme-btn" title="สลับธีม"><i class="fa-solid fa-moon"></i></button>
     <button class="icon-btn theater-btn" id="theater-btn" title="โหมดโรงภาพยนตร์"><i class="fa-solid fa-expand"></i></button>
@@ -455,7 +569,7 @@ body.theater #main{padding-right:24px}
 <div id="app">
   <div id="main">
     <div id="player-wrapper">
-      <video id="tv-player" class="video-js vjs-theme-fantasy" controls playsinline preload="auto"></video>
+      <video id="tv-player" class="video-js vjs-theme-fantasy" controls playsinline webkit-playsinline preload="auto"></video>
       <div class="player-overlay" id="player-overlay">
         <i class="fa-solid fa-tv hero-icon"></i>
         <h2 id="overlay-title">เลือกช่องทีวีที่ต้องการรับชม</h2>
@@ -467,7 +581,10 @@ body.theater #main{padding-right:24px}
     <section class="epg-section" aria-live="polite">
       <div class="epg-meta">
         <span class="epg-title-label"><i class="fa-regular fa-calendar-days"></i> ผังรายการ</span>
-        <span id="epg-updated"></span>
+        <div class="epg-right">
+          <span id="epg-updated"></span>
+          <button class="epg-refresh" id="epg-refresh" title="อัปเดตผังรายการใหม่"><i class="fa-solid fa-rotate"></i> อัปเดต</button>
+        </div>
       </div>
       <div class="epg-strip" id="epg-strip">
         <div class="epg-empty">เลือกช่องเพื่อดูผังรายการ</div>
@@ -493,6 +610,8 @@ body.theater #main{padding-right:24px}
   </aside>
 </div>
 
+<button class="back-top-btn" id="back-top-btn" title="กลับไปด้านบน"><i class="fa-solid fa-arrow-up"></i> ด้านบน</button>
+
 <script defer src="https://vjs.zencdn.net/8.10.0/video.min.js"></script>
 <script defer src="https://unpkg.com/videojs-hls-quality-selector@2.0.0/dist/videojs-hls-quality-selector.min.js"></script>
 <script>
@@ -501,6 +620,8 @@ document.addEventListener("DOMContentLoaded", () => {
   const TOOLS = "https://iptv-tools.txdxxplus2.workers.dev";
   const EPG_URL = TOOLS + "/epg.xml";
   const CACHE_KEY = "tadioplus_tv_cache_v3";
+  const EPG_CACHE_KEY = "tadioplus_epg_cache_v1";
+  const EPG_CACHE_TTL = 30 * 60 * 1000;
   const FAV_KEY = "tadioplus_tv_favorites";
   const RECENT_KEY = "tadioplus_tv_recent";
   const THEME_KEY = "tadioplus_tv_theme";
@@ -524,7 +645,8 @@ document.addEventListener("DOMContentLoaded", () => {
         overlayTitle = $("overlay-title"), overlayDesc = $("overlay-desc"),
         overlayRetry = $("overlay-retry"), epgStrip = $("epg-strip"),
         epgUpdated = $("epg-updated"), epgDesc = $("epg-desc"),
-        theaterBtn = $("theater-btn"), themeBtn = $("theme-btn");
+        epgRefreshBtn = $("epg-refresh"), theaterBtn = $("theater-btn"),
+        themeBtn = $("theme-btn"), backTopBtn = $("back-top-btn");
 
   let channels = [];
   let channelMap = new Map();
@@ -537,11 +659,51 @@ document.addEventListener("DOMContentLoaded", () => {
   let currentChannel = null;
   let activeEl = null;
   let zapTimer = null;
+  let stallTimer = null;
   let retryCount = 0;
   let favorites = new Set(JSON.parse(localStorage.getItem(FAV_KEY) || "[]"));
   let recents = JSON.parse(localStorage.getItem(RECENT_KEY) || "[]");
   let epgData = new Map();
+  let epgAliasMap = new Map();
   let epgStatus = "loading";
+
+  function normalizeKey(str) {
+    return String(str || "")
+      .toLowerCase()
+      .replace(/\.th$|\.tv$/i, "")
+      .replace(/[^a-z0-9ก-๙]/g, "");
+  }
+
+  function clearStallTimer() {
+    if (stallTimer) {
+      clearTimeout(stallTimer);
+      stallTimer = null;
+    }
+  }
+
+  function armStallRecovery() {
+    clearStallTimer();
+    stallTimer = setTimeout(() => {
+      if (!currentChannel || !player || player.paused()) return;
+      const tech = player.tech && player.tech({ IWillNotUseThisInPlugins: true });
+      const vhs = tech && tech.vhs;
+      // ลองขยับไปขอบบัฟเฟอร์ล่าสุดก่อน หากยังค้างให้รีโหลดสตรีม
+      if (vhs && typeof vhs.seekable === "function") {
+        const sk = vhs.seekable();
+        if (sk && sk.length > 0) {
+          const liveEdge = sk.end(sk.length - 1);
+          if (Math.abs(liveEdge - player.currentTime()) > 1.5) {
+            player.currentTime(Math.max(0, liveEdge - 0.5));
+            return;
+          }
+        }
+      }
+      if (retryCount < 2) {
+        retryCount++;
+        startStream(currentChannel);
+      }
+    }, 6000);
+  }
 
   // ---------- ธีม ----------
   function applyTheme(mode) {
@@ -554,6 +716,18 @@ document.addEventListener("DOMContentLoaded", () => {
   applyTheme(localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark");
   themeBtn.addEventListener("click", () => {
     applyTheme(document.body.classList.contains("light") ? "dark" : "light");
+  });
+
+  // ---------- ปุ่มกลับด้านบน (มือถือ) ----------
+  window.addEventListener("scroll", () => {
+    if (window.innerWidth <= 860) {
+      backTopBtn.classList.toggle("show", window.scrollY > 260);
+    } else {
+      backTopBtn.classList.remove("show");
+    }
+  }, { passive: true });
+  backTopBtn.addEventListener("click", () => {
+    window.scrollTo({ top: 0, behavior: "smooth" });
   });
 
   // ---------- เมนูบน ----------
@@ -586,26 +760,33 @@ document.addEventListener("DOMContentLoaded", () => {
   });
 
   theaterBtn.addEventListener("click", () => document.body.classList.toggle("theater"));
+  epgRefreshBtn.addEventListener("click", () => loadEpg(true));
 
-  // ---------- Player ----------
+  // ---------- Player (ปรับแต่งบัฟเฟอร์ให้เริ่มเร็วและลื่นไม่กระตุก) ----------
   function getPlayer() {
     if (player) return player;
     player = videojs("tv-player", {
       autoplay: false,
       preload: "auto",
       liveui: true,
+      inactivityTimeout: 2500,
       html5: {
         vhs: {
           overrideNative: true,
           enableLowInitialPlaylist: true,
+          fastQualityChange: true,
           smoothQualityChange: true,
           allowSeeksWithinUnsafeLiveWindow: true,
           limitRenditionByPlayerDimensions: true,
           useDevicePixelRatio: false,
-          bandwidth: 1200000,
-          goalBufferLength: 12,
-          maxBufferLength: 30,
-          backBufferLength: 10
+          bandwidth: 2500000,
+          abrEwmaDefaultEstimate: 2500000,
+          abrBandWidthFactor: 0.9,
+          abrBandWidthUpFactor: 0.7,
+          goalBufferLength: 4,
+          maxBufferLength: 45,
+          maxMaxBufferLength: 60,
+          backBufferLength: 8
         }
       }
     });
@@ -614,12 +795,30 @@ document.addEventListener("DOMContentLoaded", () => {
     }
     player.on("playing", () => {
       retryCount = 0;
+      clearStallTimer();
       overlayEl.classList.add("hidden");
     });
-    player.on("error", () => {
-      if (currentChannel && retryCount < 1) {
+    player.on("canplay", () => {
+      clearStallTimer();
+    });
+    player.on("waiting", () => {
+      armStallRecovery();
+    });
+    player.on("stalled", () => {
+      armStallRecovery();
+    });
+    player.on("ended", () => {
+      clearStallTimer();
+      if (currentChannel && retryCount < 2) {
         retryCount++;
-        setTimeout(() => startStream(currentChannel), 1200);
+        startStream(currentChannel);
+      }
+    });
+    player.on("error", () => {
+      clearStallTimer();
+      if (currentChannel && retryCount < 2) {
+        retryCount++;
+        setTimeout(() => startStream(currentChannel), 500);
         return;
       }
       overlayEl.classList.remove("hidden");
@@ -660,10 +859,11 @@ document.addEventListener("DOMContentLoaded", () => {
     const lines = text.split(/\r?\n/);
     const out = [];
     const map = new Map();
-    const logoRe = /tvg-logo="([^"]+)"/;
-    const chnoRe = /(?:tvg-chno|ch-number)="([^"]+)"/;
-    const grpRe = /group-title="([^"]+)"/;
-    const tvgRe = /tvg-id="([^"]*)"/;
+    const logoRe = /tvg-logo=["']([^"']+)["']/i;
+    const chnoRe = /(?:tvg-chno|ch-number)=["']([^"']+)["']/i;
+    const grpRe = /group-title=["']([^"']+)["']/i;
+    const tvgRe = /tvg-id=["']([^"']*)["']/i;
+    const tvgNameRe = /tvg-name=["']([^"']*)["']/i;
 
     for (let i = 0; i < lines.length; i++) {
       const line = lines[i].trim();
@@ -675,10 +875,11 @@ document.addEventListener("DOMContentLoaded", () => {
       const logo = (line.match(logoRe) || [])[1] || "";
       const num = (line.match(chnoRe) || [])[1] || "";
       const tvgId = (line.match(tvgRe) || [])[1] || "";
+      const tvgName = (line.match(tvgNameRe) || [])[1] || "";
       const group = ((line.match(grpRe) || [])[1] || "อื่นๆ").split(",")[0].trim();
       const item = {
         id: name + "|" + url,
-        num, name, url, logo, group, tvgId,
+        num, name, url, logo, group, tvgId, tvgName,
         key: `${num} ${name} ${group}`.toLowerCase()
       };
       out.push(item);
@@ -699,52 +900,124 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ---------- EPG ----------
   function parseXmltvTime(str) {
-    const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-]\d{4})?/.exec(str || "");
+    const m = /^(\d{4})(\d{2})(\d{2})(\d{2})(\d{2})(\d{2})?\s*([+-]\d{4})?/.exec((str || "").trim());
     if (!m) return NaN;
-    const [, y, mo, d, h, mi, s = "00", tz = "+0000"] = m;
+    const [, y, mo, d, h, mi, s = "00", tz = "+0700"] = m;
     const sign = tz[0] === "-" ? -1 : 1;
     const offMin = (+tz.slice(1, 3)) * 60 + (+tz.slice(3, 5));
     return Date.UTC(+y, +mo - 1, +d, +h, +mi, +s) - sign * offMin * 60000;
   }
 
-  async function loadEpg() {
+  function parseEpgXml(xml) {
+    const doc = new DOMParser().parseFromString(xml, "text/xml");
+    if (doc.querySelector("parsererror")) throw new Error("XML Parse Error");
+
+    const map = new Map();
+    const alias = new Map();
+
+    doc.querySelectorAll("channel").forEach(c => {
+      const cid = (c.getAttribute("id") || "").trim();
+      if (!cid) return;
+      alias.set(cid.toLowerCase(), cid);
+      alias.set(normalizeKey(cid), cid);
+      c.querySelectorAll("display-name").forEach(dn => {
+        const txt = (dn.textContent || "").trim();
+        if (txt) {
+          alias.set(txt.toLowerCase(), cid);
+          const norm = normalizeKey(txt);
+          if (norm && !alias.has(norm)) alias.set(norm, cid);
+        }
+      });
+    });
+
+    doc.querySelectorAll("programme").forEach(p => {
+      const ch = (p.getAttribute("channel") || "").trim();
+      const s = parseXmltvTime(p.getAttribute("start"));
+      const e = parseXmltvTime(p.getAttribute("stop"));
+      if (!ch || isNaN(s) || isNaN(e)) return;
+
+      const t = (p.querySelector("title")?.textContent || "").trim() || "ไม่มีชื่อรายการ";
+      const sub = (p.querySelector("sub-title")?.textContent || "").trim();
+      const d = (p.querySelector("desc")?.textContent || "").trim();
+      const fullTitle = sub ? `${t} - ${sub}` : t;
+
+      if (!map.has(ch)) map.set(ch, []);
+      map.get(ch).push({ s, e, t: fullTitle, d });
+
+      if (!alias.has(ch.toLowerCase())) alias.set(ch.toLowerCase(), ch);
+      const normCh = normalizeKey(ch);
+      if (normCh && !alias.has(normCh)) alias.set(normCh, ch);
+    });
+
+    map.forEach(arr => arr.sort((a, b) => a.s - b.s));
+    return { map, alias };
+  }
+
+  function resolveEpgPrograms(ch) {
+    if (!ch || !epgData.size) return [];
+    const candidates = [ch.tvgId, ch.tvgName, ch.name].filter(Boolean);
+    for (const raw of candidates) {
+      if (epgData.has(raw)) return epgData.get(raw);
+      const mapped = epgAliasMap.get(raw.toLowerCase()) || epgAliasMap.get(normalizeKey(raw));
+      if (mapped && epgData.has(mapped)) return epgData.get(mapped);
+    }
+    return [];
+  }
+
+  async function loadEpg(force = false) {
+    if (force) {
+      epgStatus = "loading";
+      epgUpdated.textContent = "กำลังโหลด...";
+      renderEpg();
+    } else {
+      try {
+        const rawCache = sessionStorage.getItem(EPG_CACHE_KEY);
+        if (rawCache) {
+          const { ts, xml } = JSON.parse(rawCache);
+          if (Date.now() - ts < EPG_CACHE_TTL && xml) {
+            const { map, alias } = parseEpgXml(xml);
+            epgData = map;
+            epgAliasMap = alias;
+            epgStatus = "ok";
+            epgUpdated.textContent = "อัปเดต " + fmtTime(ts) + " น.";
+            renderEpg();
+            renderCurrentPrograms();
+            return;
+          }
+        }
+      } catch (_) {}
+    }
+
     try {
       const ctrl = new AbortController();
-      const t = setTimeout(() => ctrl.abort(), 25000);
-      const res = await fetch(EPG_URL, { signal: ctrl.signal });
+      const t = setTimeout(() => ctrl.abort(), 30000);
+      const res = await fetch(EPG_URL, { signal: ctrl.signal, cache: "no-cache" });
       clearTimeout(t);
       if (!res.ok) throw new Error("HTTP " + res.status);
+
       const xml = await res.text();
-      const doc = new DOMParser().parseFromString(xml, "text/xml");
-      const map = new Map();
-
-      doc.querySelectorAll("programme").forEach(p => {
-        const ch = p.getAttribute("channel");
-        const s = parseXmltvTime(p.getAttribute("start"));
-        const e = parseXmltvTime(p.getAttribute("stop"));
-        if (!ch || isNaN(s) || isNaN(e)) return;
-        const t = (p.querySelector("title")?.textContent || "").trim() || "ไม่มีชื่อรายการ";
-        const d = (p.querySelector("desc")?.textContent || "").trim();
-        if (!map.has(ch)) map.set(ch, []);
-        map.get(ch).push({ s, e, t, d });
-      });
-      map.forEach(arr => arr.sort((a, b) => a.s - b.s));
-
+      const { map, alias } = parseEpgXml(xml);
       epgData = map;
+      epgAliasMap = alias;
       epgStatus = "ok";
-      epgUpdated.textContent = "อัปเดต " + fmtTime(Date.now()) + " น.";
+
+      const now = Date.now();
+      epgUpdated.textContent = "อัปเดต " + fmtTime(now) + " น.";
+      try {
+        sessionStorage.setItem(EPG_CACHE_KEY, JSON.stringify({ ts: now, xml }));
+      } catch (_) {}
     } catch (err) {
       console.error("EPG load failed:", err);
       if (epgStatus !== "ok") epgStatus = "error";
+      epgUpdated.textContent = "โหลดผังไม่สำเร็จ";
     }
     renderEpg();
     renderCurrentPrograms();
   }
 
   function currentProgram(ch) {
-    if (!ch || !ch.tvgId) return null;
-    const arr = epgData.get(ch.tvgId);
-    if (!arr) return null;
+    const arr = resolveEpgPrograms(ch);
+    if (!arr.length) return null;
     const now = Date.now();
     return arr.find(p => p.s <= now && now < p.e) || null;
   }
@@ -774,7 +1047,7 @@ document.addEventListener("DOMContentLoaded", () => {
       return;
     }
 
-    const arr = epgData.get(currentChannel.tvgId) || [];
+    const arr = resolveEpgPrograms(currentChannel);
     if (!arr.length) {
       epgStrip.innerHTML = `<div class="epg-empty">ช่อง "${escapeHtml(currentChannel.name)}" ยังไม่มีข้อมูลผังรายการ</div>`;
       epgDesc.textContent = "";
@@ -784,7 +1057,7 @@ document.addEventListener("DOMContentLoaded", () => {
     const now = Date.now();
     const curIdx = arr.findIndex(p => p.s <= now && now < p.e);
     const anchor = curIdx === -1 ? arr.findIndex(p => p.s > now) : curIdx;
-    const startIdx = Math.max(0, anchor - 2);
+    const startIdx = Math.max(0, (anchor === -1 ? arr.length - 1 : anchor) - 2);
     const slice = arr.slice(startIdx, startIdx + 25);
 
     let html = "";
@@ -968,12 +1241,19 @@ document.addEventListener("DOMContentLoaded", () => {
 
   // ---------- Playback ----------
   function startStream(ch) {
+    clearStallTimer();
     const src = ch.url.startsWith("http://")
       ? `${WORKER}/?url=${encodeURIComponent(ch.url)}`
       : ch.url;
     const p = getPlayer();
+    p.reset();
     p.src({ src, type: "application/x-mpegURL" });
-    p.play().catch(() => {});
+    p.load();
+    const playPromise = p.play();
+    if (playPromise && typeof playPromise.catch === "function") {
+      playPromise.catch(() => {});
+    }
+    armStallRecovery();
   }
 
   function play(ch, el, debounceStream = false) {
@@ -991,7 +1271,6 @@ document.addEventListener("DOMContentLoaded", () => {
       fresh.scrollIntoView({ block: "nearest", behavior: "smooth" });
     }
 
-    // คืนสถานะปกติให้แถวที่เคยเป็นช่องปัจจุบัน
     listEl.querySelectorAll(".ch-item.is-active").forEach(old => {
       if (old !== activeEl) {
         const i = +old.dataset.index;
@@ -1007,7 +1286,7 @@ document.addEventListener("DOMContentLoaded", () => {
     renderEpg();
 
     clearTimeout(zapTimer);
-    if (debounceStream) zapTimer = setTimeout(() => startStream(ch), 240);
+    if (debounceStream) zapTimer = setTimeout(() => startStream(ch), 140);
     else startStream(ch);
 
     if ("mediaSession" in navigator) {
@@ -1052,7 +1331,7 @@ document.addEventListener("DOMContentLoaded", () => {
   loadEpg();
   setInterval(renderEpg, 30 * 1000);
   setInterval(renderCurrentPrograms, 30 * 1000);
-  setInterval(loadEpg, 30 * 60 * 1000);
+  setInterval(() => loadEpg(true), 30 * 60 * 1000);
 });
 </script>
 </body>
