@@ -1,0 +1,14 @@
+name = "tadioplus-remote"
+main = "src/index.js"
+compatibility_date = "2026-12-10"
+
+[[durable_objects.bindings]]
+name = "REMOTE_ROOMS"
+class_name = "RemoteRoom"
+
+[[migrations]]
+tag = "v1"
+new_sqlite_classes = ["RemoteRoom"]
+
+[vars]
+ROOM_TTL_SECONDS = "43200"
