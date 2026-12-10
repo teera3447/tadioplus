@@ -25,7 +25,7 @@ export default {
     if (url.pathname === "/api/room/create" && request.method === "POST") {
       const roomId = crypto.randomUUID();
       const id = env.REMOTE_ROOMS.idFromName(roomId);
-      return env.REMOTE_ROOMS.get(id).fetch("https://room/create",{method:"POST"});
+      return env.REMOTE_ROOMS.get(id).fetch("https://room/create",{method:"POST",headers:{"x-room-id":roomId}});
     }
     const match = url.pathname.match(/^\/api\/room\/(join|resume|revoke|rotate)$/);
     if (match && request.method === "POST") {
@@ -73,7 +73,7 @@ export class RemoteRoom {
         expiresAt:Date.now()+ROOM_TTL*1000, devices:{}, attempts:[], revoked:false
       };
       await this.save();
-      return json({roomId:this.state.id.toString(),code:this.room.code,hostToken:this.room.hostToken,expiresAt:this.room.expiresAt});
+      return json({roomId:this.room.roomId,code:this.room.code,hostToken:this.room.hostToken,expiresAt:this.room.expiresAt});
     }
     if (!await this.load()) return json({error:"ห้องหมดอายุหรือไม่พบห้อง"},404);
     if (url.pathname === "/join" && request.method === "POST") return this.join(request);
@@ -102,7 +102,7 @@ export class RemoteRoom {
     this.room.attempts=[];
     await this.save();
     await this.broadcastDevices();
-    return json({roomId:this.state.id.toString(),deviceId,deviceToken,deviceName,expiresAt:this.room.expiresAt});
+    return json({roomId:this.room.roomId,deviceId,deviceToken,deviceName,expiresAt:this.room.expiresAt});
   }
   async resume(request) {
     const body=await request.json();
