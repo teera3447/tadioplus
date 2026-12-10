@@ -618,6 +618,7 @@
     // ---------- Tadio+ Remote bridge: ใช้ startRadio() เดิมเพื่อคง HLS และรายการวิทยุ ----------
     window.TadioRemote = {
       kind: "radio",
+      getCatalog() { return radioDataList.map((station, index) => ({ id: String(station.streamUrl || index), name: station.name, group: "วิทยุ" })); },
       getState() {
         return {
           kind: "radio",
