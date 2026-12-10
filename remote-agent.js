@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   "use strict";
   const script = document.currentScript;
   const WORKER_URL = script?.dataset.worker || "https://tadioplus-remote.txdxxplus2.workers.dev";
@@ -9,6 +9,7 @@
   const $ = (selector, root = document) => root.querySelector(selector);
 
   function playerElement() { return $(playerSelector); }
+  function adapter() { return window.TadioRemote || null; }
   function videoJsPlayer(el) {
     if (!el || !window.videojs) return null;
     try { return window.videojs.getPlayer(el.id) || window.videojs(el); } catch { return null; }
@@ -24,14 +25,13 @@
     return el?.getAttribute("aria-label") || (api?.currentSrc?.() ? "กำลังเล่นสื่อ" : "Tadio+");
   }
   function state() {
+    const bridge = adapter();
+    if (bridge && typeof bridge.getState === "function") return bridge.getState();
     const { el, api } = getMedia();
     const paused = api ? api.paused() : (el ? el.paused : true);
     const volume = api ? api.volume() : (el ? el.volume : 1);
     const muted = api ? api.muted() : (el ? el.muted : false);
-    return {
-      kind, title: getTitle(), playing: !paused, volume, muted,
-      channelIndex, channelCount: entries.length
-    };
+    return { kind, title: getTitle(), playing: !paused, volume, muted, channelIndex, channelCount: entries.length };
   }
   function sendState() {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "state", state: state() }));
@@ -62,8 +62,10 @@
     } catch (error) { console.warn("Tadio+ Remote playlist:", error); }
   }
   function selectChannel(index) {
+    const bridge = adapter();
+    if (bridge && typeof bridge.select === "function") return bridge.select(index);
     if (!entries.length) return false;
-    channelIndex = (index + entries.length) % entries.length;
+    channelIndex = ((Math.trunc(Number(index) || 0) % entries.length) + entries.length) % entries.length;
     const item = entries[channelIndex];
     const { el, api } = getMedia();
     if (!el) return false;
@@ -78,23 +80,32 @@
     return true;
   }
   function execute(action, payload) {
+    const bridge = adapter();
     const { el, api } = getMedia();
-    if (!el) return { ok: false, message: "ไม่พบเครื่องเล่นบนหน้านี้" };
-    const play = () => api ? api.play() : el.play();
-    const pause = () => api ? api.pause() : el.pause();
-    const volume = v => api ? api.volume(v) : (el.volume = v);
-    const mute = v => api ? api.muted(v) : (el.muted = v);
+    if (!bridge && !el) return { ok: false, message: "ไม่พบเครื่องเล่นบนหน้านี้" };
+    const play = () => bridge?.play ? bridge.play() : (api ? api.play() : el.play());
+    const pause = () => bridge?.pause ? bridge.pause() : (api ? api.pause() : el.pause());
+    const volume = v => bridge?.setVolume ? bridge.setVolume(v) : (api ? api.volume(v) : (el.volume = v));
+    const mute = v => bridge?.setMuted ? bridge.setMuted(v) : (api ? api.muted(v) : (el.muted = v));
     try {
       switch (action) {
         case "play": play(); break;
         case "pause": pause(); break;
-        case "toggle": (api ? api.paused() : el.paused) ? play() : pause(); break;
+        case "toggle": bridge?.toggle ? bridge.toggle() : ((api ? api.paused() : el.paused) ? play() : pause()); break;
         case "mute": mute(true); break;
         case "unmute": mute(false); break;
         case "setVolume": volume(Math.max(0, Math.min(1, Number(payload?.volume) || 0))); break;
-        case "channelNext": if (!selectChannel(channelIndex + 1)) return { ok: false, message: "ไม่พบรายการ M3U" }; break;
-        case "channelPrev": if (!selectChannel(channelIndex - 1)) return { ok: false, message: "ไม่พบรายการ M3U" }; break;
-        case "channelSelect": if (!selectChannel(Number(payload?.index) || 0)) return { ok: false, message: "ไม่พบรายการ M3U" }; break;
+        case "channelNext":
+          if (bridge?.next) bridge.next();
+          else if (!selectChannel(channelIndex + 1)) return { ok: false, message: "ไม่พบรายการช่อง" };
+          break;
+        case "channelPrev":
+          if (bridge?.prev) bridge.prev();
+          else if (!selectChannel(channelIndex - 1)) return { ok: false, message: "ไม่พบรายการช่อง" };
+          break;
+        case "channelSelect":
+          if (!selectChannel(Number(payload?.index) || 0)) return { ok: false, message: "ไม่พบรายการช่อง" };
+          break;
         case "getState": break;
         default: return { ok: false, message: "คำสั่งไม่รองรับ" };
       }
@@ -103,7 +114,7 @@
     } catch (error) { return { ok: false, message: error.message || "เกิดข้อผิดพลาด" }; }
   }
   async function start() {
-    await loadPlaylist();
+    if (!adapter()) await loadPlaylist();
     try {
       const response = await fetch(WORKER_URL + "/api/room/create", { method: "POST" });
       const data = await response.json();

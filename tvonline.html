@@ -551,6 +551,89 @@ body.theater #main{padding-right:24px}
   .ch-title{font-size:14px}
   .ch-sub{font-size:12px}
 }
+
+/* ---------- Tadio+ Mobile + Remote ---------- */
+@media (max-width: 860px) {
+  html, body { height:auto; min-height:100%; }
+  body { overflow-x:hidden; overflow-y:auto; }
+  header {
+    position:sticky; top:0; z-index:40;
+    min-height:54px; height:auto;
+    grid-template-columns:auto minmax(0,1fr) auto;
+    padding:6px 10px; gap:6px;
+  }
+  .brand { font-size:15px; }
+  .brand span { display:inline; }
+  .nav { min-width:0; overflow-x:auto; }
+  .nav a.nav-home { padding:7px 9px; font-size:12px; }
+  .header-right { gap:2px; }
+  .avatar { display:none; }
+  #app { display:flex; flex-direction:column; gap:0; padding:0; overflow:visible; flex:none; }
+  #main { width:100%; overflow:visible; padding:0 0 8px; }
+  #player-wrapper {
+    position:relative; top:auto; z-index:1;
+    width:100%; aspect-ratio:16 / 9;
+    border-radius:0; overflow:hidden;
+  }
+  .video-js { position:absolute; inset:0; }
+  .player-overlay { padding:14px; gap:7px; }
+  .player-overlay i.hero-icon { font-size:30px; }
+  .player-overlay h2 { font-size:15px; }
+  .player-overlay p { font-size:12px; }
+  .epg-section { padding:0 12px; margin-top:12px; }
+  .epg-meta { align-items:flex-start; }
+  .epg-block { min-width:145px; max-width:210px; padding:9px 11px; }
+  .epg-block.now { min-width:190px; }
+  .epg-desc { font-size:12px; margin-top:8px; }
+  #sidebar {
+    width:100%; min-height:0; border:0;
+    border-top:1px solid var(--border); margin-top:8px;
+  }
+  .side-top {
+    position:static; top:auto; z-index:2;
+    padding:10px 12px; gap:8px;
+    border-bottom:1px solid var(--border);
+  }
+  .status-text { font-size:11px; }
+  .search-box input { min-height:42px; font-size:16px; }
+  .filter-chips { gap:6px; }
+  .chip { min-height:34px; padding:6px 11px; }
+  #channel-list {
+    display:grid; grid-template-columns:repeat(3,minmax(0,1fr));
+    align-content:start; gap:7px;
+    overflow:visible; padding:9px 9px calc(24px + env(safe-area-inset-bottom));
+  }
+  .ch-item {
+    min-width:0; min-height:112px;
+    flex-direction:column; justify-content:center; align-items:center;
+    gap:6px; padding:9px 5px; text-align:center;
+    background:var(--card); border:1px solid var(--border);
+    border-radius:12px;
+  }
+  .ch-item.is-active { border-color:var(--accent); }
+  .ch-logo { width:58px; height:58px; }
+  .ch-logo img { width:72%; height:72%; }
+  .ch-meta { width:100%; flex:0 1 auto; align-items:center; gap:2px; }
+  .ch-title { width:100%; font-size:12px; text-align:center; }
+  .ch-sub { justify-content:center; font-size:10px; gap:4px; }
+  .ch-sub .name { display:none; }
+  .ch-num { min-width:20px; height:18px; font-size:10px; }
+  .live-badge { margin:0; font-size:9px; padding:2px 5px; }
+  .fav-btn { position:absolute; top:2px; right:2px; margin:0; padding:5px; font-size:12px; }
+  .back-top-btn { right:12px; bottom:calc(12px + env(safe-area-inset-bottom)); }
+  body.theater #main { padding-right:0; }
+}
+@media (max-width:380px) {
+  .brand span { display:none; }
+  #channel-list { grid-template-columns:repeat(3,minmax(0,1fr)); gap:5px; padding-left:6px; padding-right:6px; }
+  .ch-item { min-height:104px; }
+  .ch-logo { width:52px; height:52px; }
+}
+@media (orientation:landscape) and (max-width:860px) {
+  #player-wrapper { max-height:72vh; aspect-ratio:16 / 9; }
+  #player-wrapper .video-js { max-height:72vh; }
+}
+
 </style>
 </head>
 <body>
@@ -558,6 +641,7 @@ body.theater #main{padding-right:24px}
   <a class="brand" href="https://tadioplus.vercel.app/"><i class="fa-solid fa-play"></i><span>Tadio+ TV</span></a>
   <nav class="nav" id="nav">
     <a class="nav-home" href="https://tadioplus.vercel.app/" title="กลับหน้าหลัก Tadio+"><i class="fa-solid fa-house"></i><span>หน้าหลัก</span></a>
+    <a class="nav-home" href="remote.html" title="เปิดรีโมตมือถือ"><i class="fa-solid fa-mobile-screen-button"></i><span>รีโมต</span></a>
   </nav>
   <div class="header-right">
     <button class="icon-btn" id="theme-btn" title="สลับธีม"><i class="fa-solid fa-moon"></i></button>
@@ -1465,6 +1549,47 @@ document.addEventListener("DOMContentLoaded", () => {
     }
   });
 
+
+  // ---------- Tadio+ Remote bridge: ใช้ระบบเล่นช่องเดิม ไม่ข้าม Worker/EPG ----------
+  window.TadioRemote = {
+    kind: "tv",
+    getState() {
+      const p = player;
+      const index = currentChannel ? visible.findIndex(ch => ch.id === currentChannel.id) : -1;
+      return {
+        kind: "tv",
+        title: currentChannel ? currentChannel.name : "Tadio+ TV",
+        playing: !!(p && !p.paused()),
+        volume: p ? p.volume() : 1,
+        muted: p ? p.muted() : false,
+        channelIndex: Math.max(0, index),
+        channelCount: visible.length || channels.length
+      };
+    },
+    play() {
+      if (!player && currentChannel) getPlayer();
+      if (player) return player.play();
+    },
+    pause() { if (player) player.pause(); },
+    toggle() {
+      if (!player) return;
+      return player.paused() ? player.play() : player.pause();
+    },
+    setVolume(value) { if (player) player.volume(Math.max(0, Math.min(1, Number(value)))); },
+    setMuted(value) { if (player) player.muted(!!value); },
+    next() { zap(1); },
+    prev() { zap(-1); },
+    select(index) {
+      const list = visible.length ? visible : channels;
+      if (!list.length) return false;
+      const safeIndex = ((Math.trunc(Number(index) || 0) % list.length) + list.length) % list.length;
+      const item = list[safeIndex];
+      if (!item) return false;
+      play(item, null, true);
+      return true;
+    }
+  };
+
   // ---------- Start ----------
   loadPlaylist();
   loadEpg();
@@ -1473,5 +1598,6 @@ document.addEventListener("DOMContentLoaded", () => {
   setInterval(() => loadEpg(true), 30 * 60 * 1000);
 });
 </script>
+<script src="remote-agent.js" data-kind="tv" data-player="#tv-player" data-worker="https://tadioplus-remote.txdxxplus2.workers.dev"></script>
 </body>
 </html>

@@ -296,7 +296,38 @@
       }
       h1 { font-size: 22px; }
     }
-  </style>
+  
+/* ---------- Tadio+ Radio Mobile ---------- */
+@media (max-width: 600px) {
+  body { padding:12px 12px calc(24px + env(safe-area-inset-bottom)); }
+  .top-button { top:10px; padding:7px 10px; font-size:12px; gap:5px; }
+  #btn-back-home { left:8px; }
+  #btn-toggle-theme { right:8px; }
+  h1 { margin:62px 0 16px; font-size:22px; }
+  .search-wrapper { margin-bottom:14px; }
+  #player-card {
+    width:100%; max-width:100%; margin:8px auto 18px;
+    padding:18px 14px; border-radius:18px;
+  }
+  #cover-image { width:112px; height:112px; margin-bottom:10px; }
+  #station-title { font-size:1.05em; }
+  .playback-controls { flex-wrap:wrap; gap:14px; }
+  .btn-play-pause { min-height:46px; flex:1 1 130px; padding:10px 18px; }
+  .volume-wrap { width:100%; justify-content:center; }
+  input[type=range] { flex:1; max-width:240px; min-width:100px; height:28px; }
+  .radio-grid { grid-template-columns:repeat(2,minmax(0,1fr)); gap:10px; }
+  .radio-grid li { padding:12px 8px; border-radius:14px; }
+  .radio-grid img { width:76px; height:76px; margin-bottom:8px; }
+  .radio-grid span { height:auto; min-height:36px; font-size:13px; line-height:1.35; }
+  footer { margin-top:26px; padding:20px 8px; font-size:12px; }
+}
+@media (max-width:360px) {
+  .top-button { font-size:11px; padding:6px 8px; }
+  h1 { font-size:20px; }
+  .radio-grid img { width:66px; height:66px; }
+}
+
+</style>
 </head>
 <body>
 
@@ -308,6 +339,7 @@
   </button>
 
   <h1><i class="fa-solid fa-radio"></i> Tadio+ วิทยุออนไลน์</h1>
+  <p style="margin:-8px auto 14px;font-size:13px"><a href="remote.html" style="color:#ff4757;text-decoration:none"><i class="fa-solid fa-mobile-screen-button"></i> เปิดรีโมตมือถือ</a></p>
   
   <div class="search-wrapper">
     <i class="fa-solid fa-magnifying-glass"></i>
@@ -368,6 +400,8 @@
     let savedVolume = 1;
     let radioDataList = []; 
     let searchDebounceTimer;
+    let currentRadioIndex = -1;
+    let radioMuted = false;
 
     // จัดการธีมเบื้องต้น
     function initializeTheme() {
@@ -479,6 +513,7 @@
 
     // เริ่มเล่นวิทยุ
     function startRadio(url, name, img) {
+        currentRadioIndex = radioDataList.findIndex(station => station.streamUrl === url);
         // อัปเดต UI หน้าเครื่องเล่น
         uiTitle.textContent = name;
         uiCover.src = img;
@@ -579,8 +614,56 @@
         playPauseButton.innerHTML = '<i class="fa-solid fa-play"></i> Play'; 
     });
 
+
+    // ---------- Tadio+ Remote bridge: ใช้ startRadio() เดิมเพื่อคง HLS และรายการวิทยุ ----------
+    window.TadioRemote = {
+      kind: "radio",
+      getState() {
+        return {
+          kind: "radio",
+          title: uiTitle.textContent || "Tadio+ Radio",
+          playing: !audioElement.paused,
+          volume: audioElement.volume,
+          muted: audioElement.muted,
+          channelIndex: Math.max(0, currentRadioIndex),
+          channelCount: radioDataList.length
+        };
+      },
+      play() { return audioElement.play(); },
+      pause() { audioElement.pause(); },
+      toggle() { return audioElement.paused ? audioElement.play() : audioElement.pause(); },
+      setVolume(value) {
+        savedVolume = Math.max(0, Math.min(1, Number(value)));
+        volumeControl.value = String(savedVolume);
+        audioElement.volume = savedVolume;
+      },
+      setMuted(value) { radioMuted = !!value; audioElement.muted = radioMuted; },
+      next() {
+        if (!radioDataList.length) return false;
+        const i = (currentRadioIndex + 1 + radioDataList.length) % radioDataList.length;
+        const station = radioDataList[i];
+        startRadio(station.streamUrl, station.name, station.image);
+        return true;
+      },
+      prev() {
+        if (!radioDataList.length) return false;
+        const i = (currentRadioIndex - 1 + radioDataList.length) % radioDataList.length;
+        const station = radioDataList[i];
+        startRadio(station.streamUrl, station.name, station.image);
+        return true;
+      },
+      select(index) {
+        if (!radioDataList.length) return false;
+        const i = ((Math.trunc(Number(index) || 0) % radioDataList.length) + radioDataList.length) % radioDataList.length;
+        const station = radioDataList[i];
+        startRadio(station.streamUrl, station.name, station.image);
+        return true;
+      }
+    };
+
     // เริ่มโหลดตอนเปิดหน้าเว็บ
     loadRadioStations();
   </script>
+  <script src="remote-agent.js" data-kind="radio" data-player="#core-audio-player" data-worker="https://tadioplus-remote.txdxxplus2.workers.dev"></script>
 </body>
 </html>

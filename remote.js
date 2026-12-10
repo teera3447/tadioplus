@@ -1,4 +1,4 @@
-﻿(() => {
+(() => {
   "use strict";
   const WORKER_URL = "https://tadioplus-remote.txdxxplus2.workers.dev";
   const $ = id => document.getElementById(id);
