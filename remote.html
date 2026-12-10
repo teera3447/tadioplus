@@ -3,8 +3,9 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#10131b">
-  <title>Tadio+ Remote</title>
+  <meta name="theme-color" content="#080808">
+  <title>Tadio+ Remote | รีโมตมือถือ</title>
+  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="remote.css">
 </head>
 <body>
@@ -21,6 +22,7 @@
       <input id="roomId" autocomplete="off" placeholder="วาง Room ID">
       <label for="pairCode">PIN 6 หลัก</label>
       <input id="pairCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="กรอก PIN 6 หลัก">
+      <label class="remember"><input id="rememberDevice" type="checkbox" checked> จดจำอุปกรณ์นี้ เพื่อเชื่อมต่อครั้งถัดไป</label>
       <button id="connectBtn" class="primary">เชื่อมต่อรีโมท</button>
       <div id="pairError" class="error" role="status"></div>
     </section>
@@ -49,6 +51,9 @@
 
       <div class="panel">
         <div class="sectionTitle">เลือกช่อง / สถานี</div>
+        <input id="channelSearch" type="search" placeholder="ค้นหาช่องทีวีหรือสถานีวิทยุ" aria-label="ค้นหาช่องหรือสถานี">
+        <div class="channelTools"><button id="favoritesOnly" class="secondary" type="button" aria-pressed="false">★ รายการโปรด</button><span id="catalogCount" class="hint">รอรับรายการจากเครื่องเล่น</span></div>
+        <div id="channelCatalog" class="channelCatalog"><div class="catalogEmpty">เชื่อมต่อเครื่องเล่นเพื่อรับรายการ</div></div>
         <div class="channelRow">
           <button class="secondary" data-action="channelPrev">ก่อนหน้า</button>
           <span id="channelPosition">- / -</span>
@@ -56,7 +61,8 @@
         </div>
         <p class="hint">การเปลี่ยนช่องใช้รายการ M3U ที่เครื่องเล่นโหลดไว้</p>
       </div>
-      <button id="disconnectBtn" class="disconnect">ยกเลิกการเชื่อมต่อ</button>
+      <button id="forgetBtn" class="secondary forget" type="button">ลบการจดจำอุปกรณ์นี้</button>
+      <button id="disconnectBtn" class="disconnect">ตัดการเชื่อมต่อ</button>
     </section>
     <footer>ควบคุมเครื่องเล่น Tadio+ ที่คุณจับคู่ไว้เท่านั้น</footer>
   </main>

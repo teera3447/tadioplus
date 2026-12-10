@@ -1,161 +1,105 @@
 (() => {
   "use strict";
-  const script = document.currentScript;
-  const WORKER_URL = script?.dataset.worker || "https://tadioplus-remote.txdxxplus2.workers.dev";
-  const kind = script?.dataset.kind === "radio" ? "radio" : "tv";
-  const playlistPath = script?.dataset.playlist || (kind === "radio" ? "tadio_radio1.m3u" : "tadio1.m3u");
-  const playerSelector = script?.dataset.player || (kind === "radio" ? "audio" : "video");
-  let room = null, socket = null, entries = [], channelIndex = 0, panel;
-  const $ = (selector, root = document) => root.querySelector(selector);
-
-  function playerElement() { return $(playerSelector); }
-  function videoJsPlayer(el) {
-    if (!el || !window.videojs) return null;
-    try { return window.videojs.getPlayer(el.id) || window.videojs(el); } catch { return null; }
+  const script=document.currentScript;
+  const WORKER_URL=(script?.dataset.worker||"https://tadioplus-remote.txdxxplus2.workers.dev").replace(/\/$/,"");
+  const kind=script?.dataset.kind==="radio"?"radio":"tv";
+  const $=s=>document.querySelector(s);
+  let room=null,socket=null,panel=null,deviceList=[];
+  const player=()=>window.TadioRemote||null;
+  const getState=()=>{
+    const bridge=player();
+    const state=bridge?.getState?.()||{};
+    const catalog=bridge?.getCatalog?.()||[];
+    return {...state,kind:state.kind||kind,catalog};
+  };
+  function hostRequest(path,body){
+    return fetch(WORKER_URL+path,{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({roomId:room.roomId,hostToken:room.hostToken,...body})}).then(async r=>{const d=await r.json();if(!r.ok)throw new Error(d.error||"ดำเนินการไม่สำเร็จ");return d;});
   }
-  function getMedia() {
-    const el = playerElement();
-    return { el, api: videoJsPlayer(el) };
+  function sendState(){
+    if(socket?.readyState===WebSocket.OPEN)socket.send(JSON.stringify({type:"state",state:getState()}));
   }
-  function getTitle() {
-    const el = playerElement();
-    const api = videoJsPlayer(el);
-    if (entries[channelIndex]?.name) return entries[channelIndex].name;
-    return el?.getAttribute("aria-label") || (api?.currentSrc?.() ? "กำลังเล่นสื่อ" : "Tadio+");
+  function renderDevices(items){
+    deviceList=items||[];
+    const list=$("#tadio-device-list",panel);if(!list)return;
+    list.replaceChildren();
+    if(!deviceList.length){const p=document.createElement("p");p.textContent="ยังไม่มีอุปกรณ์ที่จับคู่";list.append(p);return;}
+    for(const d of deviceList){
+      const row=document.createElement("div");row.className="tadio-device";
+      const info=document.createElement("div");
+      const name=document.createElement("strong");name.textContent=d.deviceName||"มือถือ";
+      const status=document.createElement("small");status.textContent=d.online?"● ออนไลน์":"○ ออฟไลน์";
+      status.style.color=d.online?"#69d391":"#aaa";
+      info.append(name,status);
+      const revoke=document.createElement("button");revoke.type="button";revoke.textContent="ยกเลิก";revoke.onclick=async()=>{
+        if(!confirm("ยกเลิกการจับคู่อุปกรณ์นี้ใช่หรือไม่?"))return;
+        try{const result=await hostRequest("/api/room/revoke",{deviceId:d.deviceId});renderDevices(result.devices);}
+        catch(e){alert(e.message);}
+      };
+      row.append(info,revoke);list.append(row);
+    }
   }
-  function state() {
-    const { el, api } = getMedia();
-    const paused = api ? api.paused() : (el ? el.paused : true);
-    const volume = api ? api.volume() : (el ? el.volume : 1);
-    const muted = api ? api.muted() : (el ? el.muted : false);
-    return {
-      kind, title: getTitle(), playing: !paused, volume, muted,
-      channelIndex, channelCount: entries.length
-    };
-  }
-  function sendState() {
-    if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "state", state: state() }));
-  }
-  function showPairing(data) {
-    panel = document.createElement("aside");
-    panel.id = "tadioplus-remote-pair";
-    panel.style.cssText = "position:fixed;z-index:2147483000;right:12px;bottom:12px;background:#171d29;color:#fff;border:1px solid #52627d;border-radius:14px;padding:14px;font:14px system-ui;max-width:290px;box-shadow:0 8px 32px #0008";
-    const remoteUrl = new URL("remote.html", document.baseURI);
-    remoteUrl.searchParams.set("room", data.roomId);
-    remoteUrl.searchParams.set("pin", data.code);
-    panel.innerHTML = `<b style="display:block;margin-bottom:7px">Tadio+ Remote พร้อมจับคู่</b><div id="tadio-remote-qr" style="width:164px;height:164px;background:#fff;padding:8px;border-radius:10px;margin:8px auto;display:grid;place-items:center"></div><div style="font-size:12px;color:#bdc9dc;text-align:center">สแกน QR Code ด้วยมือถือ</div><div style="font-size:12px;color:#bdc9dc;margin-top:10px">PIN 6 หลัก</div><strong style="display:block;font-size:32px;letter-spacing:7px;text-align:center">${data.code}</strong><div id="tadio-remote-status" style="font-size:12px;color:#9fe4b6;margin-top:7px">รอมือถือเชื่อมต่อ</div><button id="tadio-remote-hide" style="margin-top:9px;padding:6px 10px;border:0;border-radius:8px;width:100%">ซ่อน</button>`;
+  function showPairing(data){
+    panel=document.createElement("aside");panel.id="tadioplus-remote-pair";
+    panel.style.cssText="position:fixed;z-index:2147483000;right:12px;bottom:12px;width:min(330px,calc(100vw - 24px));max-height:85vh;overflow:auto;background:#111;color:#fff;border:1px solid #ff7900;border-radius:16px;padding:15px;font:14px Kanit,system-ui;box-shadow:0 12px 38px #000b";
+    panel.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center"><b style="font-size:18px">Tadio<span style="color:#ff7900">+</span> Remote</b><button id="tadio-remote-hide" style="background:#292929;color:white;border:1px solid #444;border-radius:8px;padding:5px 10px">ซ่อน</button></div><div id="tadio-remote-qr" style="width:164px;height:164px;background:#fff;padding:8px;border-radius:10px;margin:12px auto;display:grid;place-items:center"></div><div style="text-align:center;color:#aaa;font-size:12px">สแกน QR ด้วยมือถือ หรือกรอกข้อมูลเอง</div><div style="text-align:center;margin-top:8px;color:#aaa;font-size:12px">ROOM ID</div><code id="tadio-room-id" style="display:block;text-align:center;overflow-wrap:anywhere;color:#ffb36d"></code><div style="text-align:center;color:#aaa;font-size:12px;margin-top:8px">PIN 6 หลัก</div><strong id="tadio-room-pin" style="display:block;font-size:32px;letter-spacing:7px;text-align:center;color:#ff7900"></strong><div id="tadio-remote-status" style="font-size:12px;color:#9fe4b6;margin:8px 0">กำลังเปิดห้อง…</div><button id="tadio-rotate-pin" style="width:100%;background:#ff7900;color:#170b00;font-weight:700;padding:10px;border:0;border-radius:9px">สร้าง PIN ใหม่</button><div style="margin-top:13px;font-weight:700">อุปกรณ์ที่จับคู่</div><div id="tadio-device-list" style="display:grid;gap:7px;margin-top:7px"></div>';
     document.body.appendChild(panel);
-    const drawQR = () => {
-      const target = $("#tadio-remote-qr", panel);
-      if (window.QRCode) new QRCode(target, { text: remoteUrl.toString(), width: 148, height: 148, correctLevel: QRCode.CorrectLevel.M });
-      else target.textContent = "ไม่สามารถโหลด QR Code ได้";
+    $("#tadio-room-id",panel).textContent=data.roomId;
+    $("#tadio-room-pin",panel).textContent=data.code;
+    $("#tadio-remote-hide",panel).onclick=()=>panel.remove();
+    $("#tadio-rotate-pin",panel).onclick=async()=>{
+      try{const result=await hostRequest("/api/room/rotate",{});$("#tadio-room-pin",panel).textContent=result.code;drawQR(result.code);}
+      catch(e){alert(e.message);}
     };
-    if (window.QRCode) drawQR();
-    else {
-      const qrScript = document.createElement("script");
-      qrScript.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
-      qrScript.onload = drawQR;
-      qrScript.onerror = () => { $("#tadio-remote-qr", panel).textContent = "QR Code โหลดไม่สำเร็จ"; };
-      document.head.appendChild(qrScript);
-    }
-    $("#tadio-remote-hide", panel).onclick = () => panel.remove();
+    const drawQR=(pin)=>{
+      const target=$("#tadio-remote-qr",panel);target.replaceChildren();
+      const remoteUrl=new URL("remote.html",document.baseURI);
+      remoteUrl.searchParams.set("room",data.roomId);remoteUrl.searchParams.set("pin",pin);
+      if(window.QRCode)new QRCode(target,{text:remoteUrl.toString(),width:148,height:148,correctLevel:QRCode.CorrectLevel.M});
+      else target.textContent="QR Code โหลดไม่สำเร็จ";
+    };
+    const loadQR=()=>{
+      if(window.QRCode){drawQR(data.code);return;}
+      const s=document.createElement("script");s.src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";s.onload=()=>drawQR(data.code);document.head.append(s);
+    };
+    loadQR();
   }
-  async function loadPlaylist() {
-    try {
-      const url = new URL(playlistPath, document.baseURI);
-      const response = await fetch(url.toString(), { cache: "no-store" });
-      if (!response.ok) return;
-      const text = await response.text();
-      let name = "";
-      for (const line of text.split(/\r?\n/)) {
-        if (line.startsWith("#EXTINF")) {
-          name = line.split(",").slice(1).join(",").trim() || "ช่อง / สถานี";
-        } else if (line.trim() && !line.startsWith("#")) {
-          entries.push({ name: name || `รายการ ${entries.length + 1}`, url: line.trim() });
-          name = "";
-        }
+  function execute(msg){
+    const bridge=player();if(!bridge)return {ok:false,message:"ไม่พบตัวควบคุมเครื่องเล่น"};
+    const p=msg.payload||{};
+    try{
+      switch(msg.action){
+        case "play":bridge.play?.();break;
+        case "pause":bridge.pause?.();break;
+        case "toggle":bridge.toggle?.();break;
+        case "mute":bridge.setMuted?.(true);break;
+        case "unmute":bridge.setMuted?.(false);break;
+        case "setVolume":bridge.setVolume?.(p.volume);break;
+        case "channelNext":if(bridge.next?.()===false)return {ok:false,message:"ไม่มีช่องถัดไป"};break;
+        case "channelPrev":if(bridge.prev?.()===false)return {ok:false,message:"ไม่มีช่องก่อนหน้า"};break;
+        case "channelSelect":if(bridge.select?.(p.index)===false)return {ok:false,message:"เลือกช่องไม่สำเร็จ"};break;
+        default:return {ok:false,message:"คำสั่งไม่รองรับ"};
       }
-    } catch (error) { console.warn("Tadio+ Remote playlist:", error); }
+      setTimeout(sendState,250);return {ok:true};
+    }catch(e){return {ok:false,message:e.message||"สั่งงานไม่สำเร็จ"};}
   }
-  function selectChannel(index) {
-    if (!entries.length) return false;
-    channelIndex = (index + entries.length) % entries.length;
-    const item = entries[channelIndex];
-    const { el, api } = getMedia();
-    if (!el) return false;
-    if (api && kind === "tv") {
-      api.src({ src: item.url, type: "application/x-mpegURL" });
-      api.play().catch(() => {});
-    } else {
-      el.src = item.url;
-      el.play().catch(() => {});
-    }
-    sendState();
-    return true;
-  }
-  function execute(action, payload) {
-    const { el, api } = getMedia();
-    if (!el) return { ok: false, message: "ไม่พบเครื่องเล่นบนหน้านี้" };
-    const play = () => api ? api.play() : el.play();
-    const pause = () => api ? api.pause() : el.pause();
-    const volume = v => api ? api.volume(v) : (el.volume = v);
-    const mute = v => api ? api.muted(v) : (el.muted = v);
-    try {
-      switch (action) {
-        case "play": play(); break;
-        case "pause": pause(); break;
-        case "toggle": (api ? api.paused() : el.paused) ? play() : pause(); break;
-        case "mute": mute(true); break;
-        case "unmute": mute(false); break;
-        case "setVolume": volume(Math.max(0, Math.min(1, Number(payload?.volume) || 0))); break;
-        case "channelNext": if (!selectChannel(channelIndex + 1)) return { ok: false, message: "ไม่พบรายการ M3U" }; break;
-        case "channelPrev": if (!selectChannel(channelIndex - 1)) return { ok: false, message: "ไม่พบรายการ M3U" }; break;
-        case "channelSelect": if (!selectChannel(Number(payload?.index) || 0)) return { ok: false, message: "ไม่พบรายการ M3U" }; break;
-        case "getState": break;
-        default: return { ok: false, message: "คำสั่งไม่รองรับ" };
-      }
-      setTimeout(sendState, 250);
-      return { ok: true, message: "ส่งคำสั่งแล้ว" };
-    } catch (error) { return { ok: false, message: error.message || "เกิดข้อผิดพลาด" }; }
-  }
-  async function start() {
-    await loadPlaylist();
-    try {
-      const response = await fetch(WORKER_URL + "/api/room/create", { method: "POST" });
-      const data = await response.json();
-      if (!response.ok) throw new Error(data.error || "สร้างห้องไม่สำเร็จ");
-      room = data;
-      showPairing(data);
-      socket = new WebSocket(WORKER_URL.replace(/^http/, "ws") + "/room/" + data.roomId + "?token=" + encodeURIComponent(data.hostToken));
-      socket.addEventListener("open", () => {
-        const status = $("#tadio-remote-status", panel);
-        if (status) status.textContent = "ออนไลน์ • พร้อมรับคำสั่ง";
-        sendState();
+  async function start(){
+    try{
+      const response=await fetch(WORKER_URL+"/api/room/create",{method:"POST"});
+      const data=await response.json();if(!response.ok)throw new Error(data.error||"สร้างห้องไม่สำเร็จ");
+      room=data;showPairing(data);
+      socket=new WebSocket(WORKER_URL.replace(/^http/,"ws")+"/room/"+data.roomId+"?token="+encodeURIComponent(data.hostToken));
+      socket.addEventListener("open",()=>{const s=$("#tadio-remote-status",panel);if(s)s.textContent="ออนไลน์ • พร้อมรับคำสั่ง";sendState();});
+      socket.addEventListener("message",e=>{
+        try{const msg=JSON.parse(e.data);
+          if(msg.type==="command"){const result=execute(msg);socket.send(JSON.stringify({type:"ack",requestId:msg.requestId,...result}));}
+          if(msg.type==="devices")renderDevices(msg.devices);
+        }catch(err){console.warn("Remote:",err);}
       });
-      socket.addEventListener("message", event => {
-        try {
-          const msg = JSON.parse(event.data);
-          if (msg.type === "command") {
-            const result = execute(msg.action, msg.payload || {});
-            socket.send(JSON.stringify({ type: "ack", requestId: msg.requestId, ...result }));
-          }
-        } catch (error) { console.error("Remote command error", error); }
-      });
-      socket.addEventListener("close", () => {
-        const status = $("#tadio-remote-status", panel);
-        if (status) status.textContent = "การเชื่อมต่อขาดหาย";
-      });
-    } catch (error) {
-      console.error("Tadio+ Remote setup:", error);
-      const message = document.createElement("div");
-      message.textContent = "Tadio+ Remote: " + error.message;
-      message.style.cssText = "position:fixed;bottom:12px;right:12px;z-index:2147483000;background:#541f2a;color:white;padding:12px;border-radius:10px";
-      document.body.appendChild(message);
-    }
-    const el = playerElement();
-    if (el) ["play", "pause", "volumechange", "loadedmetadata", "ended"].forEach(event => el.addEventListener(event, sendState));
-    setInterval(sendState, 5000);
+      socket.addEventListener("close",()=>{const s=$("#tadio-remote-status",panel);if(s)s.textContent="การเชื่อมต่อขาดหาย";});
+      setInterval(sendState,2500);
+      const media=document.querySelector(kind==="radio"?"#core-audio-player":"#tv-player");
+      if(media)["play","pause","volumechange","loadedmetadata","ended"].forEach(ev=>media?.addEventListener(ev,sendState));
+    }catch(e){console.error("Tadio+ Remote:",e);const n=document.createElement("div");n.textContent="Tadio+ Remote: "+e.message;n.style.cssText="position:fixed;bottom:12px;right:12px;background:#401d16;color:white;padding:12px;border-radius:10px;z-index:2147483000";document.body.append(n);}
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start, { once: true });
-  else start();
+  if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();

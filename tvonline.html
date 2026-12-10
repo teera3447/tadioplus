@@ -1553,6 +1553,7 @@ document.addEventListener("DOMContentLoaded", () => {
   // ---------- Tadio+ Remote bridge: ใช้ระบบเล่นช่องเดิม ไม่ข้าม Worker/EPG ----------
   window.TadioRemote = {
     kind: "tv",
+    getCatalog() { return (visible.length ? visible : channels).map(ch => ({ id: String(ch.id), name: ch.name, group: ch.group || "" })); },
     getState() {
       const p = player;
       const index = currentChannel ? visible.findIndex(ch => ch.id === currentChannel.id) : -1;
