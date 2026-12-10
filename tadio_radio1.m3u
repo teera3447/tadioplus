@@ -105,12 +105,14 @@ https://radio.vpsthai.net/proxy/fqzpihwq/stream
 https://cdn-th2.livestreaming.in.th/shoutcast/8030
 #EXTINF:-1 tvg-id="CityRadioPattaya.th" tvg-name="City Radio Pattaya" tvg-logo="https://radioko.com/logos/77723a9d2fe11186562c.webp" group-title="Variety & Regional",City Radio Pattaya
 https://media.onair.one:8200/stream/1/
-#EXTINF:-1 tvg-id="BestRadio89.th" tvg-name="Best Radio FM 89 Khon Kaen" group-title="Variety & Regional",Best Radio FM 89 Khon Kaen
-https://80sv2.hostpleng.com/?url=http://112.121.151.133:8198/;
+#EXTINF:-1 tvg-id="CatRadio.th" tvg-name="Cat Radio" tvg-logo="https://img2.pic.in.th/imagesf420c80feec8da73.png" group-title="Variety & Regional",Cat Radio
+https://live.thisiscat.com/radio/CatRadio-High/playlist.m3u8
 #EXTINF:-1 tvg-id="IsanFM98.th" tvg-name="Isan FM 98" group-title="Variety & Regional",Isan FM 98
 http://radio11.plathong.net:8900/stream.mp3
 #EXTINF:-1 tvg-id="Bluewave97.th" tvg-name="Bluewave 97 Chiang Rai" tvg-logo="https://radioko.com/logos/2d877b76cba64effeade.webp" group-title="Variety & Regional",Bluewave 97 Chiang Rai
-http://112.121.151.133:8109/live
+https://80sv2.hostpleng.com/?url=http://112.121.150.133:9513/stream
+#EXTINF:-1 tvg-id="OndioNew.th" tvg-name="Ondio New" tvg-logo="https://static.mytuner.mobi/media/tvos_radios/158/ondio-new.1725b193.png" group-title="Variety & Regional",Ondio New
+http://112.121.150.133:8020/stream
 
 # ===== RELIGION & DHARMA =====
 
