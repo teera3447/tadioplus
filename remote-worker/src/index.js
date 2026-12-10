@@ -161,7 +161,7 @@ export class RemoteRoom {
     }
     const pair=new WebSocketPair();
     const client=pair[0],server=pair[1];
-    server.accept();
+    this.state.acceptWebSocket(server);
     server.serializeAttachment(attachment);
     if (attachment.role==="host") {
       server.send(JSON.stringify({type:"devices",devices:this.deviceList()}));
