@@ -19,6 +19,9 @@ const makePin = () => String(crypto.getRandomValues(new Uint32Array(1))[0] % 100
 
 export default {
   async fetch(request, env) {
+    const origin = request.headers.get("Origin") || "";
+    const allowed = String(env.ALLOWED_ORIGINS || "").split(",").map(x => x.trim()).filter(Boolean);
+    if (origin && allowed.length && !allowed.includes(origin)) return new Response("Origin not allowed", { status: 403 });
     if (request.method === "OPTIONS") return new Response(null,{headers:corsHeaders});
     const url = new URL(request.url);
     if (url.pathname === "/api/health") return json({ok:true,service:"Tadio+ Remote",version:"2.0"});
