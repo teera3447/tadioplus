@@ -1,166 +1,120 @@
-
 #EXTM3U
 
 # ===== THAI POP & HITS =====
 
-#EXTINF:-1 tvg-id="SweetFM885.th" tvg-logo="https://img5.pic.in.th/file/secure-sv1/sweetfm885.jpg" group-title="Thai Pop & Hits",Sweet FM 88.5
+#EXTINF:-1 tvg-id="SweetFM885.th" tvg-name="Sweet FM 88.5" tvg-logo="https://img5.pic.in.th/file/secure-sv1/sweetfm885.jpg" group-title="Thai Pop & Hits",Sweet FM 88.5
 https://radio14.plathong.net/7086/;
-
-#EXTINF:-1 tvg-id="CoolFahrenheit.th" tvg-logo="https://cdn.radoxo.com/images/thailand/cool-93-fahrenheit.webp" group-title="Thai Pop & Hits",COOL Fahrenheit FM 93
+#EXTINF:-1 tvg-id="CoolFahrenheit.th" tvg-name="COOL Fahrenheit FM 93" tvg-logo="https://cdn.radoxo.com/images/thailand/cool-93-fahrenheit.webp" group-title="Thai Pop & Hits",COOL Fahrenheit FM 93
 https://coolism-web.cdn.byteark.com/;stream/1
-
-#EXTINF:-1 tvg-id="EFM94.th" tvg-logo="https://cdn.radoxo.com/images/thailand/efm.webp" group-title="Thai Pop & Hits",EFM 94
+#EXTINF:-1 tvg-id="EFM94.th" tvg-name="EFM 94" tvg-logo="https://cdn.radoxo.com/images/thailand/efm.webp" group-title="Thai Pop & Hits",EFM 94
 https://atimeonline3.smartclick.co.th/efm
-
-#EXTINF:-1 tvg-id="MellowPOP975.th" tvg-logo="https://cdn.radoxo.com/images/thailand/mellow-pop.webp" group-title="Thai Pop & Hits",Mellow POP 97.5
+#EXTINF:-1 tvg-id="MellowPOP975.th" tvg-name="Mellow POP 97.5" tvg-logo="https://cdn.radoxo.com/images/thailand/mellow-pop.webp" group-title="Thai Pop & Hits",Mellow POP 97.5
 http://rstream.mcot.net:8000/fm975
-
-#EXTINF:-1 tvg-id="Flex1045.th" tvg-logo="https://cdn.radoxo.com/images/thailand/flex-1045.webp" group-title="Thai Pop & Hits",Flex 104.5
+#EXTINF:-1 tvg-id="Flex1045.th" tvg-name="Flex 104.5" tvg-logo="https://cdn.radoxo.com/images/thailand/flex-1045.webp" group-title="Thai Pop & Hits",Flex 104.5
 https://streaming.flexconnect.net/voiceflex/voiceflex/playlist.m3u8
-
-#EXTINF:-1 tvg-id="GreenWave1065.th" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcSbwQX6gPjkDRpbnXPUX0iyBdD4T8Nt8wMh90sbdTBjI2dGajInfVSrIMlv&s=10" group-title="Thai Pop & Hits",GreenWave 106.5
+#EXTINF:-1 tvg-id="GreenWave1065.th" tvg-name="GreenWave 106.5" tvg-logo="https://cdn.radoxo.com/images/thailand/green-wave-fm.webp" group-title="Thai Pop & Hits",GreenWave 106.5
 https://atimeonline3.smartclick.co.th/green
-
-#EXTINF:-1 tvg-id="HotWaveKrub.th" tvg-logo="https://img5.pic.in.th/file/secure-sv1/hotwave.png" group-title="Thai Pop & Hits",HotWave Krub
+#EXTINF:-1 tvg-id="HotWaveKrub.th" tvg-name="HotWave Krub" tvg-logo="https://img5.pic.in.th/file/secure-sv1/hotwave.png" group-title="Thai Pop & Hits",HotWave Krub
 https://atimeonline.smartclick.co.th/hotwave
-
-#EXTINF:-1 tvg-id="MUNforward.th" tvg-logo="https://cdn.radoxo.com/images/thailand/mun-fm-munforward.webp" group-title="Thai Pop & Hits",MUNforward
+#EXTINF:-1 tvg-id="MUNforward.th" tvg-name="MUNforward" tvg-logo="https://radioko.com/logos/7c4e0442c1cec0967ce8.webp" group-title="Thai Pop & Hits",MUNforward
 https://cdn-th2.livestreaming.in.th/shoutcast/8730
-
-#EXTINF:-1 tvg-id="MUNforwardXtra88.th" tvg-logo="https://cdn.radoxo.com/images/thailand/munforward-xtra.webp" group-title="Thai Pop & Hits",MUNforward Xtra
+#EXTINF:-1 tvg-id="MUNforwardXtra88.th" tvg-name="MUNforward Xtra" tvg-logo="https://cdn.radoxo.com/images/thailand/munforward-xtra.webp" group-title="Thai Pop & Hits",MUNforward Xtra
 https://cdn-th2.livestreaming.in.th/shoutcast/8795
-
-#EXTINF:-1 tvg-id="VYBE1035.th" tvg-logo="" group-title="Thai Pop & Hits",VYBE 103.5 Lampang
+#EXTINF:-1 tvg-id="VYBE1035.th" tvg-name="VYBE 103.5 Lampang" tvg-logo="https://radioko.com/logos/758f1bf5331d1d5e37ee.webp" group-title="Thai Pop & Hits",VYBE 103.5 ลำปาง
 https://radio9.plathong.net/7076
-
-#EXTINF:-1 tvg-id="YesRadio106.th" tvg-logo="" group-title="Thai Pop & Hits",106 Yes Radio
+#EXTINF:-1 tvg-id="YesRadio106.th" tvg-name="106 Yes Radio" group-title="Thai Pop & Hits",106 Yes Radio
 https://4096.radio2.thzhost.com/;stream
-
 
 # ===== NEWS, TALK & SPORTS =====
 
-#EXTINF:-1 tvg-id="Mitikao905.th" tvg-logo="https://cdn.radoxo.com/images/thailand/smartnews-radio.webp" group-title="News, Talk & Sports",Mitikao 90.5 FM
+#EXTINF:-1 tvg-id="ParliamentRadio875.th" tvg-name="วิทยุรัฐสภา FM 87.5" tvg-logo="https://blogger.googleusercontent.com/img/b/R29vZ2xl/AVvXsEjkcyT_tbYavJfGlby0bsr1MGRbgPHWDqk2O70peZsyCxp7oL5gTZ2qsjn5dj11-maoC99NQly-hSxB3yQKSEyn_elM_ERKOHVpPaygGCnYaI0t6cS_8v02mcVwrw6j7d5PDdj9BR40v9vn/s190/r-87-5.jpg" group-title="News Talk & Sports",วิทยุรัฐสภา FM 87.5
+https://radio-live.tpchannel.org/live/radio.m3u8
+
+#EXTINF:-1 tvg-id="Mitikao905.th" tvg-name="Mitikao 90.5 FM" tvg-logo="https://cdn.radoxo.com/images/thailand/smartnews-radio.webp" group-title="News Talk & Sports",มิติข่าว 90.5 FM
 https://live1.smartbomb.co.th/live
-
-#EXTINF:-1 tvg-id="MOERadio92.th" tvg-logo="" group-title="News, Talk & Sports",วิทยุศึกษา FM 92
+#EXTINF:-1 tvg-id="MOERadio92.th" tvg-name="Moe Radio 92" group-title="News Talk & Sports",วิทยุศึกษา FM 92
 https://stream.moeradiothai.net/live/moe32.sdp/playlist.m3u8
-
-#EXTINF:-1 tvg-id="RadioThailand925.th" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTuuIISJxnCkdqagRUnCxXjN5ZDEETX1wE4TRR_HS-GRIpgNtYw0yIIf54&s=10" group-title="News, Talk & Sports",วิทยุแห่งประเทศไทย 92.5
-https://cdn-th2.livestreaming.in.th/shoutcast/8425
-
-#EXTINF:-1 tvg-id="ThinkingRadio965.th" tvg-logo="https://cdn.radoxo.com/images/thailand/fm965.webp" group-title="News, Talk & Sports",Thinking Radio 96.5
+#EXTINF:-1 tvg-id="RadioThailand925.th" tvg-name="Radio Thailand 92.5" tvg-logo="https://img2.pic.in.th/555006202_25342353458695796_2173284916349570939_n.jpg" group-title="News Talk & Sports",วิทยุแห่งประเทศไทย FM 92.5
+https://cdn-edge.iiptvcdn.com/radio_edge/45d4-d521-cbfc-d686-0123/playlist.m3u8
+#EXTINF:-1 tvg-id="ThinkingRadio965.th" tvg-name="Thinking Radio 96.5" tvg-logo="https://cdn.radoxo.com/images/thailand/fm965.webp" group-title="News Talk & Sports",Thinking Radio 96.5
 http://rstream.mcot.net:8000/fm965_2
-
-#EXTINF:-1 tvg-id="QualityRadio97.th" tvg-logo="https://cdn.radoxo.com/images/thailand/97-fm-quality-news-station.webp" group-title="News, Talk & Sports",Quality Radio FM 97
+#EXTINF:-1 tvg-id="QualityRadio97.th" tvg-name="Quality Radio FM 97" tvg-logo="https://cdn.radoxo.com/images/thailand/97-fm-quality-news-station.webp" group-title="News Talk & Sports",Quality Radio FM 97
 https://cdn-th2.livestreaming.in.th/shoutcast/8610
-
-#EXTINF:-1 tvg-id="ActiveRadio99.th" tvg-logo="https://cdn.radoxo.com/images/thailand/fm99-active-radio.webp" group-title="News, Talk & Sports",Active Radio FM 99
+#EXTINF:-1 tvg-id="ActiveRadio99.th" tvg-name="Active Radio FM 99" tvg-logo="https://cdn.radoxo.com/images/thailand/fm99-active-radio.webp" group-title="News Talk & Sports",FM99 Active Radio
 http://rstream.mcot.net:8000/fm99
-
-#EXTINF:-1 tvg-id="JS100.th" tvg-logo="https://cdn.radoxo.com/images/thailand/100.webp" group-title="News, Talk & Sports",JS100 FM 100
+#EXTINF:-1 tvg-id="JS100.th" tvg-name="JS100 FM 100" tvg-logo="https://cdn.radoxo.com/images/thailand/100.webp" group-title="News Talk & Sports",JS100 FM 100
 https://cdn-th2.livestreaming.in.th/shoutcast/8510
-
-#EXTINF:-1 tvg-id="NewsNetwork1005.th" tvg-logo="https://cdn.radoxo.com/images/thailand/fm1005.webp" group-title="News, Talk & Sports",News Network FM 100.5
+#EXTINF:-1 tvg-id="NewsNetwork1005.th" tvg-name="News Network FM 100.5" tvg-logo="https://cdn.radoxo.com/images/thailand/fm1005.webp" group-title="News Talk & Sports",MCOT News Network FM 100.5
 http://rstream.mcot.net:8000/fm1005
-
-#EXTINF:-1 tvg-id="ChulaRadio1015.th" tvg-logo="https://cdn.radoxo.com/images/thailand/cu-radio-withyuchula.webp" group-title="News, Talk & Sports",Chula Radio Plus 101.5
+#EXTINF:-1 tvg-id="ChulaRadio1015.th" tvg-name="Chula Radio Plus 101.5" tvg-logo="https://cdn.radoxo.com/images/thailand/cu-radio-withyuchula.webp" group-title="News Talk & Sports",Chula Radio Plus 101.5
 https://radio11.plathong.net/7590/;stream.mp3
-
-#EXTINF:-1 tvg-id="Krobkruakao106.th" tvg-logo="https://cdn.radoxo.com/images/thailand/106familynews.webp" group-title="News, Talk & Sports",วิทยุครอบครัวข่าว 106
+#EXTINF:-1 tvg-id="Krobkruakao106.th" tvg-name="Family News Radio 106" tvg-logo="https://cdn.radoxo.com/images/thailand/106familynews.webp" group-title="News Talk & Sports",วิทยุครอบครัวข่าว 106
 https://radio11.plathong.net/7138/;stream.mp3
-
-#EXTINF:-1 tvg-id="SRW91.th" tvg-logo="https://cdn.radoxo.com/images/thailand/fm91-trafficpro.webp" group-title="News, Talk & Sports",สวพ.91
+#EXTINF:-1 tvg-id="SRW91.th" tvg-name="FM91 Trafficpro" tvg-logo="https://cdn.radoxo.com/images/thailand/fm91-trafficpro.webp" group-title="News Talk & Sports",สวพ.91
 http://122.155.16.48:8955/;stream.mp3
-
-#EXTINF:-1 tvg-id="Panzer915.th" tvg-logo="" group-title="News, Talk & Sports",91.5 FM Panzer Radio
+#EXTINF:-1 tvg-id="Panzer915.th" tvg-name="91.5 FM Panzer Radio" tvg-logo="https://radioko.com/logos/2b832f487404f568e93a.webp" group-title="News Talk & Sports",91.5 FM Panzer Radio
 http://radio.servradio.com:9398/;stream.mp3
-
-#EXTINF:-1 tvg-id="KRBRadio3.th" tvg-logo="" group-title="News, Talk & Sports",KRB Radio 3
+#EXTINF:-1 tvg-id="KRBRadio3.th" tvg-name="KRB Radio 3" group-title="News Talk & Sports",KRB Radio 3
 https://pakeefm.org/stream/300006/
-
 
 # ===== LUK THUNG =====
 
-#EXTINF:-1 tvg-id="LooktungMahanakorn95.th" tvg-logo="https://cdn.radoxo.com/images/thailand/fm95.webp" group-title="Luk Thung",ลูกทุ่งมหานคร FM 95
+#EXTINF:-1 tvg-id="LooktungMahanakorn95.th" tvg-name="Looktung Mahanakorn FM 95" tvg-logo="https://radioko.com/logos/5899c06e18ea898f078e.webp" group-title="Luk Thung",ลูกทุ่งมหานคร FM 95
 http://rstream.mcot.net:8000/fm95
-
-#EXTINF:-1 tvg-id="LuktungRakthai90.th" tvg-logo="https://cdn.radoxo.com/images/thailand/90rakthai.webp" group-title="Luk Thung",ลูกทุ่งรักไทย 90
+#EXTINF:-1 tvg-id="LuktungRakthai90.th" tvg-name="Luktung Rakthai 90" tvg-logo="https://cdn.radoxo.com/images/thailand/90rakthai.webp" group-title="Luk Thung",ลูกทุ่งรักไทย 90
 http://radio11.plathong.net:8896/;stream.mp3
-
-#EXTINF:-1 tvg-id="LooktungEingdoi.th" tvg-logo="https://cdn.radoxo.com/images/thailand/looktung-eingdoi-station.webp" group-title="Luk Thung",ลูกทุ่งเอิงดอย
+#EXTINF:-1 tvg-id="LooktungEingdoi.th" tvg-name="Looktung Eingdoi" tvg-logo="https://cdn.radoxo.com/images/thailand/looktung-eingdoi-station.webp" group-title="Luk Thung",ลูกทุ่งเอิงดอย
 https://inter.lannaradio.com/radio/8000/radio.mp3
-
-#EXTINF:-1 tvg-id="LooktungNetwork.th" tvg-logo="https://cdn.radoxo.com/images/thailand/lukthungentewirk-looktung-network.webp" group-title="Luk Thung",ลูกทุ่งเน็ตเวิร์ค
+#EXTINF:-1 tvg-id="LooktungNetwork.th" tvg-name="Looktung Network" tvg-logo="https://radioko.com/logos/d8acb7d12dd6255fb889.webp" group-title="Luk Thung",ลูกทุ่งเน็ตเวิร์ค
 http://media.login.in.th:8200/;stream.mp3
-
-#EXTINF:-1 tvg-id="LooktungMaxago.th" tvg-logo="" group-title="Luk Thung",ลูกทุ่งแม็กซาโก้
+#EXTINF:-1 tvg-id="LooktungMaxago.th" tvg-name="Looktung Maxago" group-title="Luk Thung",ลูกทุ่งแม็กซาโก้
 https://thainetradio.com:8014/
-
-#EXTINF:-1 tvg-id="FM103KhonLooktung.th" tvg-logo="https://cdn.radoxo.com/images/thailand/2.webp" group-title="Luk Thung",FM 103 คนลูกทุ่ง
+#EXTINF:-1 tvg-id="FM103KhonLooktung.th" tvg-name="FM 103 Khon Looktung" tvg-logo="https://radioko.com/logos/a262bbf06da418530066.webp" group-title="Luk Thung",FM 103 คนลูกทุ่ง
 http://fm94.tv5.co.th:8000/armystream
-
-#EXTINF:-1 tvg-id="RequestRadioForlife.th" tvg-logo="" group-title="Luk Thung",RequestRadio เพื่อชีวิต
+#EXTINF:-1 tvg-id="RequestRadioForlife.th" tvg-name="RequestRadio For Life" tvg-logo="https://cdn.radoxo.com/images/thailand/request-radio-sthaniephlngephuechiwit.webp" group-title="Luk Thung",RequestRadio เพื่อชีวิต
 https://ozone2.javmemory.com/Forlife.mp3
-
-#EXTINF:-1 tvg-id="RequestRadioLooktung.th" tvg-logo="" group-title="Luk Thung",RequestRadio ลูกทุ่ง
+#EXTINF:-1 tvg-id="RequestRadioLooktung.th" tvg-name="RequestRadio Looktung" tvg-logo="https://radioko.com/logos/ab6f0fb08a982aef434a.webp" group-title="Luk Thung",RequestRadio ลูกทุ่ง
 https://ozone2.javmemory.com/Looktung.mp3
-
 
 # ===== INTERNATIONAL MUSIC =====
 
-#EXTINF:-1 tvg-id="SmoothFM1055.th" tvg-logo="https://cdn.radoxo.com/images/thailand/smooth-fm.webp" group-title="International Music",Smooth FM 105.5
+#EXTINF:-1 tvg-id="SmoothFM1055.th" tvg-name="Smooth FM 105.5" tvg-logo="https://radioko.com/logos/e4d48e327374478115ce.webp" group-title="International Music",Smooth FM 105.5
 http://rstream.mcot.net:8000/fm1055
-
-#EXTINF:-1 tvg-id="Yesterday1065Phuket.th" tvg-logo="https://cdn.radoxo.com/images/thailand/yesterday.webp" group-title="International Music",Yesterday 106.5 Phuket
+#EXTINF:-1 tvg-id="Yesterday1065Phuket.th" tvg-name="Yesterday 106.5 Phuket" tvg-logo="https://cdn.radoxo.com/images/thailand/yesterday.webp" group-title="International Music",Yesterday 106.5 Phuket
 https://4122.radio4.thzhost.com/;stream
-
-#EXTINF:-1 tvg-id="BKKFM.th" tvg-logo="https://cdn.radoxo.com/images/thailand/bangkok-fm.webp" group-title="International Music",BKK.FM
+#EXTINF:-1 tvg-id="BKKFM.th" tvg-name="BKK.FM" tvg-logo="https://cdn.radoxo.com/images/thailand/bangkok-fm.webp" group-title="International Music",BKK.FM
 https://rsas.bkk.fm/radio
-
-#EXTINF:-1 tvg-id="TopRadio935.th" tvg-logo="https://cdn.radoxo.com/images/thailand/top-radio.webp" group-title="International Music",93.5 Top Radio
+#EXTINF:-1 tvg-id="TopRadio935.th" tvg-name="93.5 Top Radio" tvg-logo="https://cdn.radoxo.com/images/thailand/top-radio.webp" group-title="International Music",93.5 Top Radio
 https://a10.asurahosting.com:8250/radio.mp3
-
-#EXTINF:-1 tvg-id="Fabulous103.th" tvg-logo="" group-title="International Music",Fabulous 103 Pattaya
+#EXTINF:-1 tvg-id="Fabulous103.th" tvg-name="Fabulous 103 Pattaya" tvg-logo="https://radioko.com/logos/263fe899ee60bf292487.webp" group-title="International Music",Fabulous 103 Pattaya
 https://fabulous.thailandstreaming.net/fabulous.mp3
-
-#EXTINF:-1 tvg-id="GoldRadio.th" tvg-logo="" group-title="International Music",GOLD Radio Phuket
+#EXTINF:-1 tvg-id="GoldRadio.th" tvg-name="GOLD Radio Phuket" group-title="International Music",GOLD Radio Phuket
 https://streaming.live365.com/a94344
-
-#EXTINF:-1 tvg-id="FriendsBangkok.th" tvg-logo="" group-title="International Music",Friends Bangkok
+#EXTINF:-1 tvg-id="FriendsBangkok.th" tvg-name="Friends Bangkok" tvg-logo="https://radioko.com/logos/c00b2ba8aca673254408.webp" group-title="International Music",Friends Bangkok
 https://c14.radioboss.fm:8369/stream
-
-#EXTINF:-1 tvg-id="BangkokCommunityRadio.th" tvg-logo="" group-title="International Music",Bangkok Community Radio
+#EXTINF:-1 tvg-id="BangkokCommunityRadio.th" tvg-name="Bangkok Community Radio" tvg-logo="https://radioko.com/logos/92df63b23762a2611092.webp" group-title="International Music",Bangkok Community Radio
 https://bcr.radiocult.fm/stream
-
-#EXTINF:-1 tvg-id="Talay9025.th" tvg-logo="" group-title="International Music",Talay 90.25 FM
+#EXTINF:-1 tvg-id="Talay9025.th" tvg-name="Talay 90.25 FM" tvg-logo="https://radioko.com/logos/8f0dea4d2539801d267d.webp" group-title="International Music",Talay 90.25 FM
 https://stream.talay.asia/talay
-
 
 # ===== VARIETY & REGIONAL =====
 
-#EXTINF:-1 tvg-id="Great93Chonburi.th" tvg-logo="https://cdn.radoxo.com/images/thailand/great-93.webp" group-title="Variety & Regional",Great 93
+#EXTINF:-1 tvg-id="Great93Chonburi.th" tvg-name="Great 93" tvg-logo="https://radioko.com/logos/85d97538e2cc10e60b93.webp" group-title="Variety & Regional",Great 93
 https://radio.vpsthai.net/proxy/fqzpihwq/stream
-
-#EXTINF:-1 tvg-id="SunshineRadio.th" tvg-logo="https://img2.pic.in.th/sunshineradio.jpg" group-title="Variety & Regional",Sunshine Radio
+#EXTINF:-1 tvg-id="SunshineRadio.th" tvg-name="Sunshine Radio" tvg-logo="https://radioko.com/logos/5dd4f332e0fdaea5b95d.webp" group-title="Variety & Regional",Sunshine Radio
 https://cdn-th2.livestreaming.in.th/shoutcast/8030
-
-#EXTINF:-1 tvg-id="CityRadioPattaya.th" tvg-logo="https://cdn.radoxo.com/images/thailand/city-radio.webp" group-title="Variety & Regional",City Radio Pattaya
+#EXTINF:-1 tvg-id="CityRadioPattaya.th" tvg-name="City Radio Pattaya" tvg-logo="https://radioko.com/logos/77723a9d2fe11186562c.webp" group-title="Variety & Regional",City Radio Pattaya
 https://media.onair.one:8200/stream/1/
-
-#EXTINF:-1 tvg-id="BestRadio89.th" tvg-logo="" group-title="Variety & Regional",Best Radio FM 89 Khon Kaen
+#EXTINF:-1 tvg-id="BestRadio89.th" tvg-name="Best Radio FM 89 Khon Kaen" group-title="Variety & Regional",Best Radio FM 89 Khon Kaen
 https://80sv2.hostpleng.com/?url=http://112.121.151.133:8198/;
-
-#EXTINF:-1 tvg-id="IsanFM98.th" tvg-logo="" group-title="Variety & Regional",Isan FM 98
+#EXTINF:-1 tvg-id="IsanFM98.th" tvg-name="Isan FM 98" group-title="Variety & Regional",Isan FM 98
 http://radio11.plathong.net:8900/stream.mp3
-
-#EXTINF:-1 tvg-id="Bluewave97.th" tvg-logo="" group-title="Variety & Regional",Bluewave 97 Chiang Rai
+#EXTINF:-1 tvg-id="Bluewave97.th" tvg-name="Bluewave 97 Chiang Rai" tvg-logo="https://radioko.com/logos/2d877b76cba64effeade.webp" group-title="Variety & Regional",Bluewave 97 Chiang Rai
 http://112.121.151.133:8109/live
-
 
 # ===== RELIGION & DHARMA =====
 
-#EXTINF:-1 tvg-id="WatPraisangam.th" tvg-logo="" group-title="Religion & Dharma",วัดป่าไทรงาม
+#EXTINF:-1 tvg-id="WatPraisangam.th" tvg-name="Wat Praisangam" tvg-logo="https://radioko.com/logos/86512c5dc61ef8ca2aaa.webp" group-title="Religion & Dharma",วัดป่าไทรงาม
 https://radio10.plathong.net/7110/;stream.mp3
-
-#EXTINF:-1 tvg-id="BanDhamma.th" tvg-logo="" group-title="Religion & Dharma",บ้านธัมมะ
+#EXTINF:-1 tvg-id="BanDhamma.th" tvg-name="Ban Dhamma" group-title="Religion & Dharma",บ้านธัมมะ
 https://radio10.plathong.net/7238/;stream.mp3
