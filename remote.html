@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#10131b">
+  <title>Tadio+ Remote</title>
+  <link rel="stylesheet" href="remote.css">
+</head>
+<body>
+  <main class="app">
+    <header class="top">
+      <div><div class="brand">Tadio<span>+</span></div><div class="sub">MOBILE REMOTE</div></div>
+      <span id="connection" class="pill offline">ยังไม่เชื่อมต่อ</span>
+    </header>
+
+    <section id="pairPanel" class="panel">
+      <h1>เชื่อมต่อเครื่องเล่น</h1>
+      <p>เปิดหน้า TV หรือ Radio บนคอมพิวเตอร์ แล้วกรอกรหัสที่แสดงบนเครื่องเล่น</p>
+      <label for="roomId">Room ID</label>
+      <input id="roomId" autocomplete="off" placeholder="วาง Room ID">
+      <label for="pairCode">Pairing Code (6 หลัก)</label>
+      <input id="pairCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+      <button id="connectBtn" class="primary">เชื่อมต่อรีโมท</button>
+      <div id="pairError" class="error" role="status"></div>
+    </section>
+
+    <section id="remotePanel" class="hidden">
+      <div class="now panel">
+        <div class="eyebrow" id="deviceKind">TADIO+ PLAYER</div>
+        <h1 id="nowTitle">รอข้อมูลเครื่องเล่น…</h1>
+        <div id="playStatus" class="sub">กำลังเชื่อมต่อ</div>
+      </div>
+
+      <div class="panel">
+        <div class="sectionTitle">ควบคุมการเล่น</div>
+        <div class="transport">
+          <button class="round" data-action="channelPrev" aria-label="ช่องก่อนหน้า">⏮</button>
+          <button class="round mainPlay" data-action="toggle" aria-label="เล่นหรือหยุด">▶</button>
+          <button class="round" data-action="channelNext" aria-label="ช่องถัดไป">⏭</button>
+        </div>
+        <div class="volumeHead"><span>เสียง</span><strong id="volumeText">100%</strong></div>
+        <input id="volume" type="range" min="0" max="100" value="100">
+        <div class="volumeActions">
+          <button class="secondary" data-action="mute">ปิดเสียง</button>
+          <button class="secondary" data-action="unmute">เปิดเสียง</button>
+        </div>
+      </div>
+
+      <div class="panel">
+        <div class="sectionTitle">เลือกช่อง / สถานี</div>
+        <div class="channelRow">
+          <button class="secondary" data-action="channelPrev">ก่อนหน้า</button>
+          <span id="channelPosition">- / -</span>
+          <button class="secondary" data-action="channelNext">ถัดไป</button>
+        </div>
+        <p class="hint">การเปลี่ยนช่องใช้รายการ M3U ที่เครื่องเล่นโหลดไว้</p>
+      </div>
+      <button id="disconnectBtn" class="disconnect">ยกเลิกการเชื่อมต่อ</button>
+    </section>
+    <footer>ควบคุมเครื่องเล่น Tadio+ ที่คุณจับคู่ไว้เท่านั้น</footer>
+  </main>
+  <script src="remote.js" defer></script>
+</body>
+</html>
