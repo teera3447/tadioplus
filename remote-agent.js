@@ -9,7 +9,6 @@
   const $ = (selector, root = document) => root.querySelector(selector);
 
   function playerElement() { return $(playerSelector); }
-  function adapter() { return window.TadioRemote || null; }
   function videoJsPlayer(el) {
     if (!el || !window.videojs) return null;
     try { return window.videojs.getPlayer(el.id) || window.videojs(el); } catch { return null; }
@@ -25,13 +24,14 @@
     return el?.getAttribute("aria-label") || (api?.currentSrc?.() ? "กำลังเล่นสื่อ" : "Tadio+");
   }
   function state() {
-    const bridge = adapter();
-    if (bridge && typeof bridge.getState === "function") return bridge.getState();
     const { el, api } = getMedia();
     const paused = api ? api.paused() : (el ? el.paused : true);
     const volume = api ? api.volume() : (el ? el.volume : 1);
     const muted = api ? api.muted() : (el ? el.muted : false);
-    return { kind, title: getTitle(), playing: !paused, volume, muted, channelIndex, channelCount: entries.length };
+    return {
+      kind, title: getTitle(), playing: !paused, volume, muted,
+      channelIndex, channelCount: entries.length
+    };
   }
   function sendState() {
     if (socket?.readyState === WebSocket.OPEN) socket.send(JSON.stringify({ type: "state", state: state() }));
@@ -40,8 +40,24 @@
     panel = document.createElement("aside");
     panel.id = "tadioplus-remote-pair";
     panel.style.cssText = "position:fixed;z-index:2147483000;right:12px;bottom:12px;background:#171d29;color:#fff;border:1px solid #52627d;border-radius:14px;padding:14px;font:14px system-ui;max-width:290px;box-shadow:0 8px 32px #0008";
-    panel.innerHTML = `<b style="display:block;margin-bottom:7px">Tadio+ Remote พร้อมจับคู่</b><div style="font-size:12px;color:#bdc9dc">Room ID</div><code style="display:block;word-break:break-all;margin:3px 0 8px">${data.roomId}</code><div style="font-size:12px;color:#bdc9dc">Pairing Code</div><strong style="font-size:28px;letter-spacing:5px">${data.code}</strong><div id="tadio-remote-status" style="font-size:12px;color:#9fe4b6;margin-top:7px">รอมือถือเชื่อมต่อ</div><button id="tadio-remote-hide" style="margin-top:9px;padding:6px 10px;border:0;border-radius:8px">ซ่อน</button>`;
+    const remoteUrl = new URL("remote.html", document.baseURI);
+    remoteUrl.searchParams.set("room", data.roomId);
+    remoteUrl.searchParams.set("pin", data.code);
+    panel.innerHTML = `<b style="display:block;margin-bottom:7px">Tadio+ Remote พร้อมจับคู่</b><div id="tadio-remote-qr" style="width:164px;height:164px;background:#fff;padding:8px;border-radius:10px;margin:8px auto;display:grid;place-items:center"></div><div style="font-size:12px;color:#bdc9dc;text-align:center">สแกน QR Code ด้วยมือถือ</div><div style="font-size:12px;color:#bdc9dc;margin-top:10px">PIN 6 หลัก</div><strong style="display:block;font-size:32px;letter-spacing:7px;text-align:center">${data.code}</strong><div id="tadio-remote-status" style="font-size:12px;color:#9fe4b6;margin-top:7px">รอมือถือเชื่อมต่อ</div><button id="tadio-remote-hide" style="margin-top:9px;padding:6px 10px;border:0;border-radius:8px;width:100%">ซ่อน</button>`;
     document.body.appendChild(panel);
+    const drawQR = () => {
+      const target = $("#tadio-remote-qr", panel);
+      if (window.QRCode) new QRCode(target, { text: remoteUrl.toString(), width: 148, height: 148, correctLevel: QRCode.CorrectLevel.M });
+      else target.textContent = "ไม่สามารถโหลด QR Code ได้";
+    };
+    if (window.QRCode) drawQR();
+    else {
+      const qrScript = document.createElement("script");
+      qrScript.src = "https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js";
+      qrScript.onload = drawQR;
+      qrScript.onerror = () => { $("#tadio-remote-qr", panel).textContent = "QR Code โหลดไม่สำเร็จ"; };
+      document.head.appendChild(qrScript);
+    }
     $("#tadio-remote-hide", panel).onclick = () => panel.remove();
   }
   async function loadPlaylist() {
@@ -62,10 +78,8 @@
     } catch (error) { console.warn("Tadio+ Remote playlist:", error); }
   }
   function selectChannel(index) {
-    const bridge = adapter();
-    if (bridge && typeof bridge.select === "function") return bridge.select(index);
     if (!entries.length) return false;
-    channelIndex = ((Math.trunc(Number(index) || 0) % entries.length) + entries.length) % entries.length;
+    channelIndex = (index + entries.length) % entries.length;
     const item = entries[channelIndex];
     const { el, api } = getMedia();
     if (!el) return false;
@@ -80,32 +94,23 @@
     return true;
   }
   function execute(action, payload) {
-    const bridge = adapter();
     const { el, api } = getMedia();
-    if (!bridge && !el) return { ok: false, message: "ไม่พบเครื่องเล่นบนหน้านี้" };
-    const play = () => bridge?.play ? bridge.play() : (api ? api.play() : el.play());
-    const pause = () => bridge?.pause ? bridge.pause() : (api ? api.pause() : el.pause());
-    const volume = v => bridge?.setVolume ? bridge.setVolume(v) : (api ? api.volume(v) : (el.volume = v));
-    const mute = v => bridge?.setMuted ? bridge.setMuted(v) : (api ? api.muted(v) : (el.muted = v));
+    if (!el) return { ok: false, message: "ไม่พบเครื่องเล่นบนหน้านี้" };
+    const play = () => api ? api.play() : el.play();
+    const pause = () => api ? api.pause() : el.pause();
+    const volume = v => api ? api.volume(v) : (el.volume = v);
+    const mute = v => api ? api.muted(v) : (el.muted = v);
     try {
       switch (action) {
         case "play": play(); break;
         case "pause": pause(); break;
-        case "toggle": bridge?.toggle ? bridge.toggle() : ((api ? api.paused() : el.paused) ? play() : pause()); break;
+        case "toggle": (api ? api.paused() : el.paused) ? play() : pause(); break;
         case "mute": mute(true); break;
         case "unmute": mute(false); break;
         case "setVolume": volume(Math.max(0, Math.min(1, Number(payload?.volume) || 0))); break;
-        case "channelNext":
-          if (bridge?.next) bridge.next();
-          else if (!selectChannel(channelIndex + 1)) return { ok: false, message: "ไม่พบรายการช่อง" };
-          break;
-        case "channelPrev":
-          if (bridge?.prev) bridge.prev();
-          else if (!selectChannel(channelIndex - 1)) return { ok: false, message: "ไม่พบรายการช่อง" };
-          break;
-        case "channelSelect":
-          if (!selectChannel(Number(payload?.index) || 0)) return { ok: false, message: "ไม่พบรายการช่อง" };
-          break;
+        case "channelNext": if (!selectChannel(channelIndex + 1)) return { ok: false, message: "ไม่พบรายการ M3U" }; break;
+        case "channelPrev": if (!selectChannel(channelIndex - 1)) return { ok: false, message: "ไม่พบรายการ M3U" }; break;
+        case "channelSelect": if (!selectChannel(Number(payload?.index) || 0)) return { ok: false, message: "ไม่พบรายการ M3U" }; break;
         case "getState": break;
         default: return { ok: false, message: "คำสั่งไม่รองรับ" };
       }
@@ -114,7 +119,7 @@
     } catch (error) { return { ok: false, message: error.message || "เกิดข้อผิดพลาด" }; }
   }
   async function start() {
-    if (!adapter()) await loadPlaylist();
+    await loadPlaylist();
     try {
       const response = await fetch(WORKER_URL + "/api/room/create", { method: "POST" });
       const data = await response.json();

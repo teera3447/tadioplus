@@ -69,6 +69,16 @@
   }
   $("connectBtn").addEventListener("click", connect);
   $("pairCode").addEventListener("input", e => e.target.value = e.target.value.replace(/\D/g, "").slice(0, 6));
+  // QR Code carries both room ID and the six-digit PIN; scan to prefill and join.
+  const qrParams = new URLSearchParams(location.search);
+  const qrRoom = qrParams.get("room") || "";
+  const qrPin = qrParams.get("pin") || "";
+  if (qrRoom && qrPin) {
+    $("roomId").value = qrRoom;
+    $("pairCode").value = qrPin.replace(/\D/g, "").slice(0, 6);
+    $("pairError").textContent = "อ่านข้อมูลจาก QR Code แล้ว กำลังเชื่อมต่อ…";
+    setTimeout(connect, 250);
+  }
   document.querySelectorAll("[data-action]").forEach(button => {
     button.addEventListener("click", () => send(button.dataset.action));
   });

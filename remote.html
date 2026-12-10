@@ -16,11 +16,11 @@
 
     <section id="pairPanel" class="panel">
       <h1>เชื่อมต่อเครื่องเล่น</h1>
-      <p>เปิดหน้า TV หรือ Radio บนคอมพิวเตอร์ แล้วกรอกรหัสที่แสดงบนเครื่องเล่น</p>
+      <p>สแกน QR Code จากหน้าจอเครื่องเล่น หรือกรอก Room ID และ PIN 6 หลักด้วยตนเอง</p>
       <label for="roomId">Room ID</label>
       <input id="roomId" autocomplete="off" placeholder="วาง Room ID">
-      <label for="pairCode">Pairing Code (6 หลัก)</label>
-      <input id="pairCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="000000">
+      <label for="pairCode">PIN 6 หลัก</label>
+      <input id="pairCode" inputmode="numeric" maxlength="6" autocomplete="one-time-code" placeholder="กรอก PIN 6 หลัก">
       <button id="connectBtn" class="primary">เชื่อมต่อรีโมท</button>
       <div id="pairError" class="error" role="status"></div>
     </section>
