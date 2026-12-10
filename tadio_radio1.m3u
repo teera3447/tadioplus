@@ -24,6 +24,8 @@ https://cdn-th2.livestreaming.in.th/shoutcast/8795
 https://radio9.plathong.net/7076
 #EXTINF:-1 tvg-id="YesRadio106.th" tvg-name="106 Yes Radio" group-title="Thai Pop & Hits",106 Yes Radio
 https://4096.radio2.thzhost.com/;stream
+#EXTINF:-1 tvg-id="RequestRadio.th" tvg-name="RequestRadio" tvg-logo="https://radioko.com/logos/ab6f0fb08a982aef434a.webp" group-title="Thai Pop & Hits",RequestRadio สตริง
+https://ozone2.javmemory.com/Music.mp3
 
 # ===== NEWS, TALK & SPORTS =====
 
@@ -112,7 +114,7 @@ http://radio11.plathong.net:8900/stream.mp3
 #EXTINF:-1 tvg-id="Bluewave97.th" tvg-name="Bluewave 97 Chiang Rai" tvg-logo="https://radioko.com/logos/2d877b76cba64effeade.webp" group-title="Variety & Regional",Bluewave 97 Chiang Rai
 https://80sv2.hostpleng.com/?url=http://112.121.150.133:9513/stream
 #EXTINF:-1 tvg-id="OndioNew.th" tvg-name="Ondio New" tvg-logo="https://static.mytuner.mobi/media/tvos_radios/158/ondio-new.1725b193.png" group-title="Variety & Regional",Ondio New
-http://112.121.150.133:8020/stream
+https://80sv2.hostpleng.com/?url=http://112.121.150.133:8020/stream
 
 # ===== RELIGION & DHARMA =====
 
