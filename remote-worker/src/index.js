@@ -69,6 +69,7 @@ export class RemoteRoom {
     const url = new URL(request.url);
     if (url.pathname === "/create" && request.method === "POST") {
       this.room = {
+        roomId:request.headers.get("x-room-id") || crypto.randomUUID(),
         hostToken:randomToken(), code:makePin(), createdAt:Date.now(),
         expiresAt:Date.now()+ROOM_TTL*1000, devices:{}, attempts:[], revoked:false
       };
@@ -109,7 +110,7 @@ export class RemoteRoom {
     const item=this.room.devices?.[String(body.deviceId||"")];
     if (!item || item.deviceToken!==body.deviceToken) return json({error:"อุปกรณ์นี้ถูกยกเลิกหรือไม่มีสิทธิ์แล้ว"},401);
     item.lastSeen=Date.now(); await this.save();
-    return json({roomId:this.state.id.toString(),deviceId:item.deviceId,deviceToken:item.deviceToken,deviceName:item.deviceName,expiresAt:this.room.expiresAt});
+    return json({roomId:this.room.roomId,deviceId:item.deviceId,deviceToken:item.deviceToken,deviceName:item.deviceName,expiresAt:this.room.expiresAt});
   }
   async hostAuth(body) {
     return !!body && typeof body.hostToken==="string" && body.hostToken===this.room.hostToken;
