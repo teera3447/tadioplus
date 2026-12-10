@@ -125,3 +125,16 @@ footer{text-align:center;color:#777;font-size:11px;padding:19px 4px 4px}
   .mainPlay{width:76px;height:76px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;scroll-behavior:auto!important}}
+
+.channelTools{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:10px 0}
+.channelTools .hint{margin:0;text-align:right}
+.channelCatalog{display:grid;gap:7px;max-height:280px;overflow:auto;margin-top:9px}
+.catalogItem{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:10px 12px;border-radius:12px;background:#202020;border:1px solid #333;color:#f5f5f5}
+.catalogItem:active{border-color:var(--accent)}
+.catalogItem .catalogName{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.catalogItem .catalogMeta{font-size:11px;color:#999}
+.catalogItem .catalogFav{color:#ff9a35;font-size:18px}
+.catalogEmpty{color:#888;text-align:center;padding:16px;font-size:13px}
+.forget{width:100%;margin:8px 0;background:#242424;border:1px solid #484848}
+#channelSearch{margin-top:4px}
+@media(max-width:380px){.channelCatalog{max-height:240px}}
