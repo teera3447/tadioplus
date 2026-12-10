@@ -138,3 +138,6 @@ footer{text-align:center;color:#777;font-size:11px;padding:19px 4px 4px}
 .forget{width:100%;margin:8px 0;background:#242424;border:1px solid #484848}
 #channelSearch{margin-top:4px}
 @media(max-width:380px){.channelCatalog{max-height:240px}}
+
+label.remember{display:flex;align-items:center;gap:9px;margin:13px 0 2px;color:#c9c9c9;font-size:13px}
+label.remember input[type=checkbox]{width:17px;height:17px;min-height:0;margin:0;padding:0;accent-color:var(--accent);flex:0 0 auto}
