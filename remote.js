@@ -17,7 +17,7 @@
   }
   function saveCredentials(data){
     credentials={roomId:data.roomId,deviceId:data.deviceId,deviceToken:data.deviceToken,deviceName:data.deviceName};
-    if($("rememberDevice").checked)localStorage.setItem(STORAGE_KEY,JSON.stringify(credentials));
+    if($("rememberDevice").checked)localStorage.setItem(STORAGE_KEY,JSON.stringify(credentials));else localStorage.removeItem(STORAGE_KEY);
   }
   function forgetCredentials(){
     localStorage.removeItem(STORAGE_KEY);credentials=null;
@@ -120,5 +120,5 @@
     forgetCredentials();userDisconnected=true;clearTimeout(reconnectTimer);if(socket)socket.close(1000,"Device forgotten");socket=null;
     remotePanel.classList.add("hidden");pairPanel.classList.remove("hidden");setConnection(false);$("pairError").textContent="ลบข้อมูลการจดจำในอุปกรณ์นี้แล้ว";
   });
-  resumeSaved();
+  if(!(qrRoom&&qrPin))resumeSaved();
 })();
