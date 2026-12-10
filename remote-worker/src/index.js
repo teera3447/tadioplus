@@ -166,7 +166,7 @@ export class RemoteRoom {
     if (attachment.role==="host") {
       server.send(JSON.stringify({type:"devices",devices:this.deviceList()}));
     }
-    this.state.waitUntil(this.broadcastDevices());
+    await this.broadcastDevices();
     return new Response(null,{status:101,webSocket:client});
   }
   async webSocketMessage(ws,message) {
