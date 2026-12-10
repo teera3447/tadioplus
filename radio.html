@@ -6,7 +6,7 @@
   <title>Tadio+ ฟังวิทยุออนไลน์</title>
   
   <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;600&display=swap" rel="stylesheet">
-  <script src="https://cdn.jsdelivr.net/npm/hls.js@latest"></script>
+  <script src="https://cdn.jsdelivr.net/npm/hls.js@1.7.5/dist/hls.min.js"></script>
   <!-- โหลด FontAwesome สำหรับไอคอน -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
@@ -236,6 +236,19 @@
       border-color: #ff4757; 
     }
 
+    .radio-grid li.is-active {
+      border-color: #ff4757;
+      box-shadow: 0 0 0 2px rgba(255,71,87,0.16), 0 8px 22px rgba(0,0,0,0.08);
+    }
+    .radio-grid li:focus-visible, .btn-play-pause:focus-visible, .top-button:focus-visible {
+      outline: 3px solid rgba(255,71,87,0.45);
+      outline-offset: 3px;
+    }
+    #status-indicator {
+      min-height: 24px;
+      line-height: 1.5;
+    }
+
     .radio-grid img { 
       width: 100px; 
       height: 100px; 
@@ -347,17 +360,17 @@
   </div>
 
   <!-- ตัวเล่นเสียงพื้นฐานซ่อนไว้ -->
-  <audio id="core-audio-player" preload="none"></audio>
+  <audio id="core-audio-player" preload="none" playsinline></audio>
 
   <!-- หน้าต่างควบคุมเครื่องเล่น -->
   <div id="player-card">
     <img id="cover-image" src="" alt="Station Cover" />
     <div id="station-title">เลือกสถานี</div>
     <div id="station-subtitle"><i class="fa-solid fa-music"></i> พร้อมรับฟังความสนุก</div>
-    <div id="status-indicator"></div>
+    <div id="status-indicator" role="status" aria-live="polite"></div>
     
     <div class="playback-controls">
-      <button id="btn-play-pause" class="btn-play-pause">
+      <button id="btn-play-pause" class="btn-play-pause" type="button" aria-label="เล่นหรือหยุดชั่วคราว" aria-pressed="false">
         <i class="fa-solid fa-play"></i> Play
       </button>
       <div class="volume-wrap">
@@ -380,290 +393,756 @@
   </footer>
 
   <script>
-    // อ้างอิง DOM Elements ต่างๆ
-    const audioElement = document.getElementById('core-audio-player');
-    const playPauseButton = document.getElementById('btn-play-pause');
-    const volumeControl = document.getElementById('volume-slider');
-    
-    const playerCard = document.getElementById('player-card');
-    const uiTitle = document.getElementById('station-title');
-    const uiCover = document.getElementById('cover-image');
-    const uiSubtitle = document.getElementById('station-subtitle');
-    const uiStatus = document.getElementById('status-indicator');
-    
-    const radioContainer = document.getElementById('radio-list-container');
-    const textLoading = document.getElementById('loading-message');
-    const searchInput = document.getElementById('input-search');
-    const themeButton = document.getElementById('btn-toggle-theme');
+    // Tadio+ Radio Player — resilient streaming edition
+(() => {
+  'use strict';
 
-    let hlsInstance = null;
-    let savedVolume = 1;
-    let radioDataList = []; 
-    let searchDebounceTimer;
-    let currentRadioIndex = -1;
-    let radioMuted = false;
+  const RADIO_WORKER_BASE = 'https://radio.tadioplus.workers.dev';
+  const LIST_URL = `${RADIO_WORKER_BASE}/list`;
+  const MAX_AUTO_RETRIES = 8;
+  const RETRY_BASE_MS = 1800;
+  const RETRY_MAX_MS = 45000;
+  const WAITING_RECONNECT_MS = 25000;
+  const PROBE_TIMEOUT_MS = 9000;
 
-    // จัดการธีมเบื้องต้น
-    function initializeTheme() {
-        const theme = localStorage.getItem('tadio-theme');
-        const themeIcon = themeButton.querySelector('i');
-        
-        if (theme === 'dark') {
-            document.body.classList.add('dark-theme');
-            themeIcon.className = 'fa-solid fa-sun';
-        } else {
-            themeIcon.className = 'fa-solid fa-moon';
-        }
-    }
+  const audioElement = document.getElementById('core-audio-player');
+  const playPauseButton = document.getElementById('btn-play-pause');
+  const volumeControl = document.getElementById('volume-slider');
+  const playerCard = document.getElementById('player-card');
+  const uiTitle = document.getElementById('station-title');
+  const uiCover = document.getElementById('cover-image');
+  const uiSubtitle = document.getElementById('station-subtitle');
+  const uiStatus = document.getElementById('status-indicator');
+  const radioContainer = document.getElementById('radio-list-container');
+  const textLoading = document.getElementById('loading-message');
+  const searchInput = document.getElementById('input-search');
+  const themeButton = document.getElementById('btn-toggle-theme');
 
-    themeButton.addEventListener('click', function() {
-        document.body.classList.toggle('dark-theme');
-        const isDarkNow = document.body.classList.contains('dark-theme');
-        localStorage.setItem('tadio-theme', isDarkNow ? 'dark' : 'light');
-        
-        const themeIcon = themeButton.querySelector('i');
-        if (isDarkNow) {
-            themeIcon.className = 'fa-solid fa-sun';
-        } else {
-            themeIcon.className = 'fa-solid fa-moon';
-        }
-    });
+  if (!audioElement || !playPauseButton || !radioContainer) {
+    console.error('Tadio+ Radio: required player elements are missing.');
+    return;
+  }
 
-    initializeTheme();
+  audioElement.crossOrigin = 'anonymous';
+  audioElement.preload = 'none';
+  audioElement.setAttribute('playsinline', '');
 
-    // ดึงไฟล์ M3U 
-    async function loadRadioStations() {
-        const playlistUrl = 'https://raw.githubusercontent.com/teera3447/tadioplus/refs/heads/main/tadio_radio1.m3u';
-        
-        try {
-            const res = await fetch(playlistUrl);
-            const m3uContent = await res.text();
-            
-            parseM3UContent(m3uContent);
-            textLoading.style.display = 'none';
-        } catch (error) {
-            console.error("โหลดรายการวิทยุไม่สำเร็จ:", error);
-            textLoading.innerHTML = '<i class="fa-solid fa-triangle-exclamation"></i> ไม่สามารถโหลดรายชื่อสถานีได้ กรุณาลองใหม่อีกครั้ง';
-        }
-    }
+  let hlsInstance = null;
+  let savedVolume = 1;
+  let radioDataList = [];
+  let searchDebounceTimer = null;
+  let currentRadioIndex = -1;
+  let radioMuted = false;
+  let activeStation = null;
+  let playbackToken = 0;
+  let shouldPlay = false;
+  let playbackMode = 'audio';
+  let retryCount = 0;
+  let retryTimer = null;
+  let waitingTimer = null;
+  let stableTimer = null;
+  let hlsMediaRecoveries = 0;
+  let isChangingStation = false;
 
-    // ฟังก์ชันแปลไฟล์ m3u ให้อ่านง่าย
-    function parseM3UContent(data) {
-        const lines = data.split(/\r?\n/);
-        let tempLogo = '';
-        let tempName = '';
+  const ICONS = {
+    play: '<i class="fa-solid fa-play"></i> Play',
+    pause: '<i class="fa-solid fa-pause"></i> Pause'
+  };
 
-        radioDataList = [];
+  function setStatus(message, icon = null) {
+    if (!uiStatus) return;
+    uiStatus.innerHTML = icon ? `${icon} ${message}` : message;
+  }
 
-        for (let i = 0; i < lines.length; i++) {
-            let line = lines[i].trim();
-            
-            if (line.startsWith('#EXTINF:')) {
-                // หาโลโก้
-                const logoMatch = line.match(/tvg-logo="([^"]+)"/);
-                tempLogo = logoMatch ? logoMatch[1] : 'https://via.placeholder.com/100';
-                
-                // หาชื่อสถานี
-                const parts = line.split(',');
-                tempName = parts.length > 1 ? parts.slice(1).join(',').trim() : 'สถานีไม่มีชื่อ';
-                
-            } else if (line && !line.startsWith('#')) {
-                // บรรทัดที่เป็น URL
-                if (tempName !== '') {
-                    radioDataList.push({ 
-                        name: tempName, 
-                        streamUrl: line, 
-                        image: tempLogo 
-                    });
-                    
-                    // เคลียร์ค่าตัวแปรเตรียมรับสถานีถัดไป
-                    tempName = ''; 
-                    tempLogo = '';
-                }
-            }
-        }
-        
-        renderRadioGrid(radioDataList);
-    }
+  function setPlayButton(playing) {
+    playPauseButton.innerHTML = playing ? ICONS.pause : ICONS.play;
+    playPauseButton.setAttribute('aria-pressed', playing ? 'true' : 'false');
+  }
 
-    // นำข้อมูลสถานีมาสร้างเป็นแท็ก HTML
-    function renderRadioGrid(stations) {
-        radioContainer.innerHTML = '';
-        
-        // ใช้ fragment ช่วยลดภาระการโหลดหน้าเว็บ
-        const fragment = document.createDocumentFragment();
+  function workerUrl(sourceUrl) {
+    return `${RADIO_WORKER_BASE}/radio?url=${encodeURIComponent(sourceUrl)}`;
+  }
 
-        stations.forEach(function(station) {
-            const listItem = document.createElement('li');
-            
-            listItem.innerHTML = `
-                <img src="${station.image}" loading="lazy" alt="${station.name}" onerror="this.src='https://via.placeholder.com/100'">
-                <span>${station.name}</span>
-            `;
-            
-            listItem.addEventListener('click', function() {
-                startRadio(station.streamUrl, station.name, station.image);
-            });
-            
-            fragment.appendChild(listItem);
-        });
-        
-        radioContainer.appendChild(fragment);
-    }
+  function clearPlaybackTimers() {
+    if (retryTimer) clearTimeout(retryTimer);
+    if (waitingTimer) clearTimeout(waitingTimer);
+    if (stableTimer) clearTimeout(stableTimer);
+    retryTimer = waitingTimer = stableTimer = null;
+  }
 
-    // เริ่มเล่นวิทยุ
-    function startRadio(url, name, img) {
-        currentRadioIndex = radioDataList.findIndex(station => station.streamUrl === url);
-        // อัปเดต UI หน้าเครื่องเล่น
-        uiTitle.textContent = name;
-        uiCover.src = img;
-        playerCard.style.display = 'flex';
-        uiStatus.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังเชื่อมต่อสัญญาณ...';
-        uiSubtitle.innerHTML = '<i class="fa-solid fa-podcast" style="color: var(--primary-color);"></i> สด: ' + name;
-        
-        playPauseButton.innerHTML = '<i class="fa-solid fa-pause"></i> Pause';
-        audioElement.volume = savedVolume;
-        
-        // ล้าง hls ตัวเก่าออกก่อนถ้ามี
-        if (hlsInstance) { 
-            hlsInstance.destroy(); 
-            hlsInstance = null; 
-        }
-        
-        // ตรวจสอบว่าเป็น m3u8 และเบราว์เซอร์รองรับหรือไม่
-        if (url.includes('.m3u8') && Hls.isSupported()) {
-            hlsInstance = new Hls({
-                maxBufferLength: 30, // กันกินแรม
-                liveSyncDuration: 3  
-            }); 
-            
-            hlsInstance.loadSource(url); 
-            hlsInstance.attachMedia(audioElement);
-            
-            hlsInstance.on(Hls.Events.MANIFEST_PARSED, function() {
-                audioElement.play().catch(e => console.log("Play blocked by browser", e));
-            });
-            
-            // ดักจับ Error เน็ตหลุด ให้พยายามต่อใหม่
-            hlsInstance.on(Hls.Events.ERROR, function (event, data) {
-                if (data.fatal) {
-                    if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
-                        uiStatus.innerHTML = '<i class="fa-solid fa-wifi" style="color: #f39c12;"></i> สัญญาณขัดข้อง กำลังพยายามเชื่อมต่อใหม่...';
-                        hlsInstance.startLoad();
-                    } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR) {
-                        hlsInstance.recoverMediaError();
-                    } else {
-                        hlsInstance.destroy();
-                    }
-                }
-            });
-        } else {
-            // เล่นตรงๆ (เช่นไฟล์ mp3, aac ธรรมดา)
-            audioElement.src = url;
-            audioElement.play().catch(e => console.log(e));
-        }
-        
-        // เลื่อนจอกลับไปด้านบนสุด
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    // ปุ่มควบคุม Play / Pause
-    playPauseButton.addEventListener('click', function() {
-        if (audioElement.paused) { 
-            audioElement.play(); 
-            playPauseButton.innerHTML = '<i class="fa-solid fa-pause"></i> Pause'; 
-        } else { 
-            audioElement.pause(); 
-            playPauseButton.innerHTML = '<i class="fa-solid fa-play"></i> Play'; 
-            uiStatus.innerHTML = '<i class="fa-solid fa-pause" style="color: #f39c12;"></i> หยุดชั่วคราว'; 
-        }
-    });
-
-    // ปรับระดับเสียง
-    volumeControl.addEventListener('input', function(e) { 
-        savedVolume = e.target.value; 
-        audioElement.volume = savedVolume; 
-    });
-
-    // ค้นหาสถานีพร้อมหน่วงเวลา (Debounce)
-    searchInput.addEventListener('input', function(e) {
-        clearTimeout(searchDebounceTimer);
-        
-        searchDebounceTimer = setTimeout(function() {
-            const keyword = e.target.value.toLowerCase();
-            
-            const searchResults = radioDataList.filter(function(station) {
-                return station.name.toLowerCase().includes(keyword);
-            });
-            
-            renderRadioGrid(searchResults);
-        }, 300);
-    });
-
-    // อัปเดตสถานะของ Audio tag
-    audioElement.addEventListener('playing', function() {
-        uiStatus.innerHTML = '<i class="fa-solid fa-tower-broadcast" style="color: #2ecc71;"></i> กำลังออกอากาศ';
-    });
-    
-    audioElement.addEventListener('waiting', function() {
-        uiStatus.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังโหลดข้อมูล...';
-    });
-    
-    audioElement.addEventListener('error', function() { 
-        uiStatus.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color: #e74c3c;"></i> ลิงก์เสียหรือสัญญาณขาดหาย'; 
-        playPauseButton.innerHTML = '<i class="fa-solid fa-play"></i> Play'; 
-    });
-
-
-    // ---------- Tadio+ Remote bridge: ใช้ startRadio() เดิมเพื่อคง HLS และรายการวิทยุ ----------
-    window.TadioRemote = {
-      kind: "radio",
-      getCatalog() { return radioDataList.map((station, index) => ({ id: String(station.streamUrl || index), name: station.name, group: "วิทยุ" })); },
-      getState() {
-        return {
-          kind: "radio",
-          title: uiTitle.textContent || "Tadio+ Radio",
-          playing: !audioElement.paused,
-          volume: audioElement.volume,
-          muted: audioElement.muted,
-          channelIndex: Math.max(0, currentRadioIndex),
-          channelCount: radioDataList.length
-        };
-      },
-      play() { return audioElement.play(); },
-      pause() { audioElement.pause(); },
-      toggle() { return audioElement.paused ? audioElement.play() : audioElement.pause(); },
-      setVolume(value) {
-        savedVolume = Math.max(0, Math.min(1, Number(value)));
-        volumeControl.value = String(savedVolume);
-        audioElement.volume = savedVolume;
-      },
-      setMuted(value) { radioMuted = !!value; audioElement.muted = radioMuted; },
-      next() {
-        if (!radioDataList.length) return false;
-        const i = (currentRadioIndex + 1 + radioDataList.length) % radioDataList.length;
-        const station = radioDataList[i];
-        startRadio(station.streamUrl, station.name, station.image);
-        return true;
-      },
-      prev() {
-        if (!radioDataList.length) return false;
-        const i = (currentRadioIndex - 1 + radioDataList.length) % radioDataList.length;
-        const station = radioDataList[i];
-        startRadio(station.streamUrl, station.name, station.image);
-        return true;
-      },
-      select(index) {
-        if (!radioDataList.length) return false;
-        const i = ((Math.trunc(Number(index) || 0) % radioDataList.length) + radioDataList.length) % radioDataList.length;
-        const station = radioDataList[i];
-        startRadio(station.streamUrl, station.name, station.image);
-        return true;
+  function destroyHls() {
+    if (hlsInstance) {
+      try { hlsInstance.destroy(); } catch (error) {
+        console.warn('HLS destroy warning:', error);
       }
-    };
+      hlsInstance = null;
+    }
+  }
 
-    // เริ่มโหลดตอนเปิดหน้าเว็บ
-    loadRadioStations();
+  function resetMediaElement() {
+    try {
+      audioElement.pause();
+      audioElement.removeAttribute('src');
+      audioElement.load();
+    } catch (error) {
+      console.warn('Audio reset warning:', error);
+    }
+  }
+
+  function initializeTheme() {
+    let theme = 'light';
+    try { theme = localStorage.getItem('tadio-theme') || 'light'; } catch (_) {}
+
+    const themeIcon = themeButton?.querySelector('i');
+    if (theme === 'dark') {
+      document.body.classList.add('dark-theme');
+      if (themeIcon) themeIcon.className = 'fa-solid fa-sun';
+    } else if (themeIcon) {
+      themeIcon.className = 'fa-solid fa-moon';
+    }
+  }
+
+  themeButton?.addEventListener('click', () => {
+    document.body.classList.toggle('dark-theme');
+    const isDark = document.body.classList.contains('dark-theme');
+    try { localStorage.setItem('tadio-theme', isDark ? 'dark' : 'light'); } catch (_) {}
+    const icon = themeButton.querySelector('i');
+    if (icon) icon.className = isDark ? 'fa-solid fa-sun' : 'fa-solid fa-moon';
+  });
+
+  initializeTheme();
+
+  async function fetchWithTimeout(url, options = {}, timeoutMs = 15000) {
+    const controller = new AbortController();
+    const timer = setTimeout(() => controller.abort(), timeoutMs);
+    try {
+      return await fetch(url, {
+        ...options,
+        signal: controller.signal,
+        cache: 'no-store'
+      });
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  async function loadRadioStations() {
+    textLoading.style.display = 'block';
+    textLoading.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> กำลังโหลดรายชื่อสถานีวิทยุ...';
+
+    try {
+      const response = await fetchWithTimeout(LIST_URL, {
+        method: 'GET',
+        headers: { 'Accept': 'audio/x-mpegurl, text/plain, */*' }
+      }, 15000);
+
+      if (!response.ok) {
+        throw new Error(`รายการสถานีตอบกลับ HTTP ${response.status}`);
+      }
+
+      const playlistText = (await response.text()).replace(/^\uFEFF/, '').trim();
+      if (!playlistText || !playlistText.includes('#EXTM3U')) {
+        throw new Error('ข้อมูลที่ได้รับไม่ใช่ไฟล์ M3U ที่ถูกต้อง');
+      }
+
+      parseM3UContent(playlistText);
+      textLoading.style.display = radioDataList.length ? 'none' : 'block';
+      if (!radioDataList.length) {
+        textLoading.textContent = 'ไม่พบสถานีวิทยุในรายการ M3U';
+      }
+    } catch (error) {
+      console.error('โหลดรายการวิทยุไม่สำเร็จ:', error);
+      textLoading.style.display = 'block';
+      textLoading.textContent = 'โหลดรายชื่อสถานีไม่สำเร็จ กรุณารีเฟรชหน้าเว็บหรือตรวจสอบ Worker';
+    }
+  }
+
+  function parseM3UContent(data) {
+    const lines = data.split(/\r?\n/);
+    let tempLogo = '';
+    let tempName = '';
+    const stations = [];
+
+    for (const rawLine of lines) {
+      const line = rawLine.trim();
+      if (!line) continue;
+
+      if (line.startsWith('#EXTINF:')) {
+        const logoMatch = line.match(/tvg-logo="([^"]+)"/i);
+        tempLogo = logoMatch ? logoMatch[1] : 'https://via.placeholder.com/100?text=Radio';
+        const commaIndex = line.indexOf(',');
+        tempName = commaIndex >= 0
+          ? line.slice(commaIndex + 1).trim()
+          : 'สถานีวิทยุ';
+      } else if (!line.startsWith('#') && tempName) {
+        try {
+          const parsed = new URL(line);
+          if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+            stations.push({
+              name: tempName || 'สถานีวิทยุ',
+              streamUrl: parsed.href,
+              image: tempLogo || 'https://via.placeholder.com/100?text=Radio'
+            });
+          }
+        } catch (error) {
+          console.warn('ข้าม URL สถานีที่ไม่ถูกต้อง:', line);
+        }
+        tempName = '';
+        tempLogo = '';
+      }
+    }
+
+    radioDataList = stations;
+    renderRadioGrid(radioDataList);
+  }
+
+  function renderRadioGrid(stations) {
+    radioContainer.replaceChildren();
+    const fragment = document.createDocumentFragment();
+
+    stations.forEach((station) => {
+      const item = document.createElement('li');
+      item.tabIndex = 0;
+      item.setAttribute('role', 'button');
+      item.setAttribute('aria-label', `เล่น ${station.name}`);
+      if (activeStation?.streamUrl === station.streamUrl) {
+        item.classList.add('is-active');
+      }
+
+      const image = document.createElement('img');
+      image.src = station.image;
+      image.loading = 'lazy';
+      image.alt = station.name;
+      image.onerror = () => {
+        image.onerror = null;
+        image.src = 'https://via.placeholder.com/100?text=Radio';
+      };
+
+      const label = document.createElement('span');
+      label.textContent = station.name;
+
+      item.append(image, label);
+      const selectStation = () => startRadio(station.streamUrl, station.name, station.image);
+      item.addEventListener('click', selectStation);
+      item.addEventListener('keydown', (event) => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          selectStation();
+        }
+      });
+
+      fragment.appendChild(item);
+    });
+
+    radioContainer.appendChild(fragment);
+  }
+
+  function isHlsContentType(contentType) {
+    const type = (contentType || '').toLowerCase();
+    return type.includes('application/vnd.apple.mpegurl') ||
+      type.includes('application/x-mpegurl') ||
+      type.includes('audio/mpegurl') ||
+      type.includes('vnd.apple.mpegurl');
+  }
+
+  function getProbeUrl(sourceUrl) {
+    const probe = new URL(workerUrl(sourceUrl));
+    probe.searchParams.set('probe', '1');
+    return probe.toString();
+  }
+
+  function getPathname(sourceUrl) {
+    try { return new URL(sourceUrl).pathname.toLowerCase(); }
+    catch (_) { return ''; }
+  }
+
+  function isClearlyHls(sourceUrl) {
+    return /\.m3u8$/i.test(getPathname(sourceUrl));
+  }
+
+  function isSimplePlaylist(sourceUrl) {
+    return /\.(m3u|pls)$/i.test(getPathname(sourceUrl));
+  }
+
+  function isClearlyAudio(sourceUrl) {
+    return /\.(mp3|aac|m4a|ogg|opus|oga|wav|flac)$/i.test(getPathname(sourceUrl));
+  }
+
+  async function detectPlaybackMode(sourceUrl, proxiedUrl, token) {
+    if (isClearlyHls(sourceUrl)) return 'hls';
+    if (isClearlyAudio(sourceUrl) && !isSimplePlaylist(sourceUrl)) return 'audio';
+
+    // ตรวจชนิดสตรีมผ่าน Worker สำหรับ URL ที่ไม่มีนามสกุล,
+    // M3U/PLS และ URL ที่เป็น relay wrapper โดยไม่ดึงเสียงทั้งรายการมาไว้ในหน่วยความจำ
+    try {
+      const response = await fetchWithTimeout(getProbeUrl(sourceUrl), {
+        method: 'GET',
+        headers: { 'Accept': 'audio/*,application/vnd.apple.mpegurl,*/*' }
+      }, PROBE_TIMEOUT_MS);
+
+      if (token !== playbackToken) return 'cancelled';
+      const workerType = (response.headers.get('X-Tadio-Stream-Type') || '').toLowerCase();
+      const contentType = response.headers.get('Content-Type') || '';
+      try { await response.body?.cancel(); } catch (_) {}
+
+      if (workerType === 'hls' || isHlsContentType(contentType)) return 'hls';
+      if (workerType === 'page' || workerType === 'error') return 'unsupported';
+      return 'audio';
+    } catch (error) {
+      if (token !== playbackToken) return 'cancelled';
+      console.warn('ตรวจชนิดสตรีมไม่สำเร็จ ใช้โหมดเสียงปกติ:', error);
+      return 'audio';
+    }
+  }
+
+  async function startRadio(url, name, img) {
+    const sourceUrl = String(url || '').trim();
+    let parsedUrl;
+    try {
+      parsedUrl = new URL(sourceUrl);
+      if (!['http:', 'https:'].includes(parsedUrl.protocol)) throw new Error('Unsupported protocol');
+    } catch (_) {
+      setStatus('URL สถานีไม่ถูกต้อง');
+      return false;
+    }
+
+    playbackToken += 1;
+    const token = playbackToken;
+    currentRadioIndex = radioDataList.findIndex(station => station.streamUrl === sourceUrl);
+    activeStation = {
+      streamUrl: sourceUrl,
+      name: name || 'สถานีวิทยุ',
+      image: img || 'https://via.placeholder.com/100?text=Radio'
+    };
+    shouldPlay = true;
+    retryCount = 0;
+    hlsMediaRecoveries = 0;
+    isChangingStation = true;
+
+    clearPlaybackTimers();
+    destroyHls();
+    resetMediaElement();
+
+    uiTitle.textContent = activeStation.name;
+    uiCover.src = activeStation.image;
+    uiCover.onerror = () => {
+      uiCover.onerror = null;
+      uiCover.src = 'https://via.placeholder.com/140?text=Radio';
+    };
+    playerCard.style.display = 'flex';
+    uiSubtitle.textContent = `กำลังรับฟังสด: ${activeStation.name}`;
+    setStatus('กำลังตรวจสอบชนิดสตรีมและเชื่อมต่อ... ', '<i class="fa-solid fa-spinner fa-spin"></i>');
+    setPlayButton(false);
+    renderRadioGrid(radioDataList);
+
+    const proxiedUrl = workerUrl(sourceUrl);
+    playbackMode = await detectPlaybackMode(sourceUrl, proxiedUrl, token);
+    if (token !== playbackToken || playbackMode === 'cancelled') return false;
+    if (playbackMode === 'unsupported') {
+      shouldPlay = false;
+      isChangingStation = false;
+      setPlayButton(false);
+      setStatus('ลิงก์นี้เป็นหน้าเว็บที่ไม่พบ URL เสียงโดยตรง กรุณาใช้ลิงก์สตรีมของสถานี');
+      return false;
+    }
+
+    isChangingStation = false;
+    audioElement.preload = 'auto';
+    audioElement.volume = savedVolume;
+    audioElement.muted = radioMuted;
+    audioElement.crossOrigin = 'anonymous';
+
+    if (playbackMode === 'hls') {
+      return playHls(proxiedUrl, token);
+    }
+    return playDirectAudio(proxiedUrl, token);
+  }
+
+  function playHls(proxiedUrl, token) {
+    const nativeHls = audioElement.canPlayType('application/vnd.apple.mpegurl') ||
+      audioElement.canPlayType('application/x-mpegURL');
+
+    if (window.Hls && Hls.isSupported()) {
+      setStatus('กำลังโหลดสัญญาณ HLS...', '<i class="fa-solid fa-spinner fa-spin"></i>');
+
+      const hls = new Hls({
+        // เน้นความต่อเนื่องของวิทยุสด โดยไม่สะสม buffer มากเกินจำเป็น
+        maxBufferLength: 45,
+        maxMaxBufferLength: 90,
+        maxBufferSize: 48 * 1024 * 1024,
+        backBufferLength: 15,
+        maxBufferHole: 0.5,
+        maxFragLookUpTolerance: 0.25,
+        highBufferWatchdogPeriod: 2,
+        nudgeOffset: 0.1,
+        nudgeMaxRetry: 6,
+        liveSyncDurationCount: 4,
+        liveMaxLatencyDurationCount: 12,
+        lowLatencyMode: false,
+        enableWorker: true,
+        startFragPrefetch: true,
+        manifestLoadingMaxRetry: 5,
+        manifestLoadingRetryDelay: 1000,
+        manifestLoadingMaxRetryTimeout: 30000,
+        levelLoadingMaxRetry: 5,
+        levelLoadingRetryDelay: 1000,
+        fragLoadingMaxRetry: 5,
+        fragLoadingRetryDelay: 1000,
+        fragLoadingMaxRetryTimeout: 30000,
+        debug: false
+      });
+
+      hlsInstance = hls;
+      hls.loadSource(proxiedUrl);
+      hls.attachMedia(audioElement);
+
+      hls.on(Hls.Events.MANIFEST_PARSED, () => {
+        if (token !== playbackToken || hlsInstance !== hls) return;
+        audioElement.play().then(() => {
+          setPlayButton(true);
+        }).catch((error) => {
+          console.warn('HLS play failed:', error);
+          if (error?.name === 'NotAllowedError' || error?.name === 'SecurityError') {
+            shouldPlay = false;
+            setPlayButton(false);
+            setStatus('เบราว์เซอร์ยังไม่อนุญาตให้เล่น กรุณากด Play');
+          } else {
+            setStatus('เริ่มเล่นไม่สำเร็จ กำลังลองเชื่อมต่อใหม่...');
+            scheduleReconnect(token, 'hls');
+          }
+        });
+      });
+
+      hls.on(Hls.Events.ERROR, (_event, data) => {
+        if (token !== playbackToken || hlsInstance !== hls || !data.fatal) return;
+
+        if (data.type === Hls.ErrorTypes.NETWORK_ERROR) {
+          setStatus('สัญญาณเครือข่ายขัดข้อง กำลังเชื่อมต่อใหม่...', '<i class="fa-solid fa-wifi"></i>');
+          scheduleReconnect(token, 'hls');
+        } else if (data.type === Hls.ErrorTypes.MEDIA_ERROR && hlsMediaRecoveries < 2) {
+          hlsMediaRecoveries += 1;
+          setStatus('กำลังกู้คืนระบบเสียง...', '<i class="fa-solid fa-spinner fa-spin"></i>');
+          try { hls.recoverMediaError(); }
+          catch (_) { scheduleReconnect(token, 'hls'); }
+        } else {
+          if (nativeHls) {
+            console.warn('HLS.js failed; switching to native HLS playback.');
+            destroyHls();
+            playbackMode = 'native-hls';
+            playNativeHls(proxiedUrl, token);
+          } else {
+            setStatus('ไม่สามารถถอดรหัสสตรีมนี้ได้ อาจไม่รองรับ Codec');
+            shouldPlay = false;
+            setPlayButton(false);
+          }
+        }
+      });
+
+      return true;
+    }
+
+    if (nativeHls) {
+      playbackMode = 'native-hls';
+      return playNativeHls(proxiedUrl, token);
+    }
+
+    setStatus('เบราว์เซอร์นี้ไม่รองรับ HLS และไม่สามารถโหลดตัวเล่น HLS ได้');
+    shouldPlay = false;
+    setPlayButton(false);
+    return false;
+  }
+
+  function playNativeHls(proxiedUrl, token) {
+    setStatus('กำลังเชื่อมต่อ HLS ผ่านตัวเล่นของเบราว์เซอร์...', '<i class="fa-solid fa-spinner fa-spin"></i>');
+    audioElement.src = proxiedUrl;
+    audioElement.load();
+    audioElement.play().then(() => {
+      if (token === playbackToken) setPlayButton(true);
+    }).catch((error) => {
+      if (token !== playbackToken) return;
+      console.warn('Native HLS play failed:', error);
+      if (error?.name === 'NotAllowedError' || error?.name === 'SecurityError') {
+        shouldPlay = false;
+        setPlayButton(false);
+        setStatus('เบราว์เซอร์ยังไม่อนุญาตให้เล่น กรุณากด Play');
+      } else {
+        setStatus('สัญญาณ HLS ขัดข้อง กำลังลองเชื่อมต่อใหม่...');
+        scheduleReconnect(token, 'native-hls');
+      }
+    });
+    return true;
+  }
+
+  function playDirectAudio(proxiedUrl, token) {
+    setStatus('กำลังเชื่อมต่อสถานีวิทยุ...', '<i class="fa-solid fa-spinner fa-spin"></i>');
+    audioElement.src = proxiedUrl;
+    audioElement.load();
+    audioElement.play().then(() => {
+      if (token === playbackToken) setPlayButton(true);
+    }).catch((error) => {
+      if (token !== playbackToken) return;
+      console.warn('Radio play failed:', error);
+      if (error?.name === 'NotAllowedError' || error?.name === 'SecurityError') {
+        shouldPlay = false;
+        setPlayButton(false);
+        setStatus('เบราว์เซอร์ยังไม่อนุญาตให้เล่น กรุณากด Play');
+      } else {
+        setStatus('สตรีมเริ่มเล่นไม่สำเร็จ กำลังลองเชื่อมต่อใหม่...');
+        scheduleReconnect(token, 'audio');
+      }
+    });
+    return true;
+  }
+
+  function scheduleReconnect(token, mode = playbackMode) {
+    if (token !== playbackToken || !activeStation || !shouldPlay || retryTimer) return;
+
+    if (retryCount >= MAX_AUTO_RETRIES) {
+      setStatus('เชื่อมต่อไม่สำเร็จหลายครั้ง กรุณากด Play เพื่อลองใหม่');
+      setPlayButton(false);
+      return;
+    }
+
+    const delay = Math.min(RETRY_BASE_MS * (2 ** retryCount), RETRY_MAX_MS);
+    retryCount += 1;
+    const attempt = retryCount;
+    setStatus(`สัญญาณสะดุด กำลังเชื่อมต่อใหม่ครั้งที่ ${attempt}/${MAX_AUTO_RETRIES}...`, '<i class="fa-solid fa-rotate fa-spin"></i>');
+
+    retryTimer = setTimeout(() => {
+      retryTimer = null;
+      if (token !== playbackToken || !activeStation || !shouldPlay) return;
+
+      // HLS ที่เกิด fatal error ควรสร้าง Hls instance ใหม่ แทนการเรียก startLoad
+      // กับ instance ที่อาจอยู่ในสถานะเสียค้างอยู่
+      if (mode === 'hls') {
+        destroyHls();
+        resetMediaElement();
+        playHls(workerUrl(activeStation.streamUrl), token);
+        return;
+      }
+
+      reconnectDirectOrNative(token);
+    }, delay);
+  }
+
+  function reconnectDirectOrNative(token) {
+    if (token !== playbackToken || !activeStation || !shouldPlay) return;
+
+    const proxiedUrl = workerUrl(activeStation.streamUrl);
+    try {
+      audioElement.pause();
+      audioElement.removeAttribute('src');
+      audioElement.load();
+      audioElement.src = proxiedUrl;
+      audioElement.load();
+    } catch (error) {
+      console.warn('Reset before reconnect failed:', error);
+    }
+
+    audioElement.play().then(() => {
+      if (token === playbackToken) setPlayButton(true);
+    }).catch((error) => {
+      if (token !== playbackToken) return;
+      console.warn('Reconnect playback failed:', error);
+      scheduleReconnect(token, playbackMode);
+    });
+  }
+
+  function manualPlay() {
+    if (!activeStation) return;
+    shouldPlay = true;
+    retryCount = 0;
+    clearPlaybackTimers();
+
+    if (playbackMode === 'hls') {
+      if (hlsInstance) {
+        try { hlsInstance.startLoad(-1); } catch (_) {}
+        audioElement.play().then(() => setPlayButton(true)).catch((error) => {
+          console.warn('Manual HLS play failed:', error);
+          setStatus('กด Play อีกครั้ง หรือเครือข่ายยังไม่พร้อม');
+        });
+      } else {
+        playHls(workerUrl(activeStation.streamUrl), playbackToken);
+      }
+      return;
+    }
+
+    audioElement.play().then(() => {
+      setPlayButton(true);
+    }).catch((error) => {
+      setStatus('เล่นไม่ได้ ตรวจสอบสัญญาณหรือ URL ของสถานี');
+      console.warn('Manual play failed:', error);
+    });
+  }
+
+  function manualPause() {
+    shouldPlay = false;
+    clearPlaybackTimers();
+    if (hlsInstance && playbackMode === 'hls') {
+      try { hlsInstance.stopLoad(); } catch (_) {}
+    }
+    audioElement.pause();
+    setPlayButton(false);
+    setStatus('หยุดชั่วคราว');
+  }
+
+  playPauseButton.addEventListener('click', () => {
+    if (!activeStation) {
+      setStatus('กรุณาเลือกสถานีวิทยุก่อน');
+      return;
+    }
+    if (audioElement.paused || !shouldPlay) manualPlay();
+    else manualPause();
+  });
+
+  volumeControl?.addEventListener('input', (event) => {
+    savedVolume = Math.max(0, Math.min(1, Number(event.target.value)));
+    audioElement.volume = savedVolume;
+  });
+
+  searchInput?.addEventListener('input', (event) => {
+    if (searchDebounceTimer) clearTimeout(searchDebounceTimer);
+    searchDebounceTimer = setTimeout(() => {
+      const keyword = String(event.target.value || '').trim().toLocaleLowerCase();
+      renderRadioGrid(radioDataList.filter(station =>
+        station.name.toLocaleLowerCase().includes(keyword)
+      ));
+    }, 180);
+  });
+
+  audioElement.addEventListener('playing', () => {
+    setStatus('กำลังออกอากาศ', '<i class="fa-solid fa-tower-broadcast" style="color:#2ecc71"></i>');
+    setPlayButton(true);
+    if (waitingTimer) clearTimeout(waitingTimer);
+    waitingTimer = null;
+
+    if (stableTimer) clearTimeout(stableTimer);
+    stableTimer = setTimeout(() => {
+      retryCount = 0;
+      hlsMediaRecoveries = 0;
+    }, 25000);
+  });
+
+  audioElement.addEventListener('waiting', () => {
+    if (!shouldPlay) return;
+    setStatus('กำลังโหลดเสียงเพิ่มเพื่อให้เล่นต่อเนื่อง...', '<i class="fa-solid fa-spinner fa-spin"></i>');
+    if (waitingTimer) clearTimeout(waitingTimer);
+    const token = playbackToken;
+    waitingTimer = setTimeout(() => {
+      waitingTimer = null;
+      if (token === playbackToken && shouldPlay && audioElement.paused === false) {
+        scheduleReconnect(token, playbackMode);
+      }
+    }, WAITING_RECONNECT_MS);
+  });
+
+  audioElement.addEventListener('stalled', () => {
+    if (!shouldPlay) return;
+    setStatus('ต้นทางส่งข้อมูลช้า กำลังรอสัญญาณ...', '<i class="fa-solid fa-wifi"></i>');
+    if (waitingTimer) clearTimeout(waitingTimer);
+    const token = playbackToken;
+    waitingTimer = setTimeout(() => {
+      waitingTimer = null;
+      if (token === playbackToken && shouldPlay) scheduleReconnect(token, playbackMode);
+    }, WAITING_RECONNECT_MS);
+  });
+
+  audioElement.addEventListener('ended', () => {
+    if (!shouldPlay || !activeStation) return;
+    setStatus('สตรีมสิ้นสุด กำลังเชื่อมต่อใหม่...', '<i class="fa-solid fa-rotate fa-spin"></i>');
+    scheduleReconnect(playbackToken, playbackMode);
+  });
+
+  audioElement.addEventListener('error', () => {
+    if (isChangingStation || !shouldPlay || !activeStation) return;
+    const mediaError = audioElement.error;
+    const code = mediaError?.code;
+    const detail = code === 3 ? 'ถอดรหัสเสียงไม่ได้ (อาจไม่รองรับ Codec)' :
+      code === 4 ? 'รูปแบบสตรีมหรือ URL ไม่รองรับ' :
+      'สตรีมขัดข้อง';
+    setStatus(`${detail} กำลังพยายามเชื่อมต่อใหม่...`, '<i class="fa-solid fa-triangle-exclamation"></i>');
+    scheduleReconnect(playbackToken, playbackMode);
+  });
+
+  audioElement.addEventListener('pause', () => {
+    if (!shouldPlay) setPlayButton(false);
+  });
+
+  window.addEventListener('online', () => {
+    if (activeStation && shouldPlay) {
+      if (retryTimer) clearTimeout(retryTimer);
+      retryTimer = null;
+      retryCount = 0;
+      scheduleReconnect(playbackToken, playbackMode);
+    }
+  });
+
+  window.addEventListener('offline', () => {
+    if (shouldPlay) setStatus('อุปกรณ์ออฟไลน์ รอการเชื่อมต่ออินเทอร์เน็ต...');
+  });
+
+  // Remote bridge — keeps the existing Tadio+ remote integration compatible.
+  window.TadioRemote = {
+    kind: 'radio',
+    getCatalog() {
+      return radioDataList.map((station, index) => ({
+        id: String(station.streamUrl || index),
+        name: station.name,
+        group: 'วิทยุ'
+      }));
+    },
+    getState() {
+      return {
+        kind: 'radio',
+        title: uiTitle?.textContent || 'Tadio+ Radio',
+        playing: !audioElement.paused && shouldPlay,
+        volume: audioElement.volume,
+        muted: audioElement.muted,
+        channelIndex: Math.max(0, currentRadioIndex),
+        channelCount: radioDataList.length
+      };
+    },
+    play() { manualPlay(); return true; },
+    pause() { manualPause(); return true; },
+    toggle() {
+      if (audioElement.paused || !shouldPlay) manualPlay();
+      else manualPause();
+      return true;
+    },
+    setVolume(value) {
+      savedVolume = Math.max(0, Math.min(1, Number(value)));
+      if (volumeControl) volumeControl.value = String(savedVolume);
+      audioElement.volume = savedVolume;
+    },
+    setMuted(value) {
+      radioMuted = !!value;
+      audioElement.muted = radioMuted;
+    },
+    next() {
+      if (!radioDataList.length) return false;
+      const index = (currentRadioIndex + 1 + radioDataList.length) % radioDataList.length;
+      const station = radioDataList[index];
+      startRadio(station.streamUrl, station.name, station.image);
+      return true;
+    },
+    prev() {
+      if (!radioDataList.length) return false;
+      const index = (currentRadioIndex - 1 + radioDataList.length) % radioDataList.length;
+      const station = radioDataList[index];
+      startRadio(station.streamUrl, station.name, station.image);
+      return true;
+    },
+    select(index) {
+      if (!radioDataList.length) return false;
+      const selected = ((Math.trunc(Number(index) || 0) % radioDataList.length) + radioDataList.length) % radioDataList.length;
+      const station = radioDataList[selected];
+      startRadio(station.streamUrl, station.name, station.image);
+      return true;
+    }
+  };
+
+  loadRadioStations();
+})();
   </script>
   <script src="remote-agent.js" data-kind="radio" data-player="#core-audio-player" data-worker="https://tadioplus-remote.txdxxplus2.workers.dev"></script>
 </body>
