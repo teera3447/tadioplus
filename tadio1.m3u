@@ -30,7 +30,7 @@ https://trxx.tadioplus.workers.dev/tnnth.m3u8
 #EXTINF:-1 tvg-chno="21" ch-number="21" tvg-id="ไทบ้านทีวี.th" tvg-name="ไทบ้านทีวี" tvg-logo="https://img2.pic.in.th/thaibaan.jpg" group-title="Entertain", ไทบ้านทีวี
 https://lb1-live-mv.v2h-cdn.com/partner/thaibaan_part/thaibaan.m3u8
 #EXTINF:-1 tvg-chno="22" ch-number="22" tvg-id="Nation.th" tvg-name="Nation" tvg-logo="https://img1.pic.in.th/images/nation22.webp" group-title="Digital TV", Nation
-https://live888.gstreamcdn.com/app/nation_116/ts:master.m3u8
+https://trxx.tadioplus.workers.dev/nation.m3u8
 #EXTINF:-1 tvg-chno="23" ch-number="23" tvg-id="Workpoint.th" tvg-name="Workpoint" tvg-logo="https://img1.pic.in.th/images/workpoint.png" group-title="Digital TV", Workpoint
 https://rumble.com/live-hls-dvr/QK6l2_u7Kds/playlist.m3u8
 #EXTINF:-1 tvg-chno="24" ch-number="24" tvg-id="True4u.th" tvg-name="True4U" tvg-logo="https://img2.pic.in.th/true4u.jpeg" group-title="Digital TV", True4U
