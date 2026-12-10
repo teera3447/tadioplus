@@ -399,11 +399,10 @@
 
   const RADIO_WORKER_BASE = 'https://radio.tadioplus.workers.dev';
   const LIST_URL = `${RADIO_WORKER_BASE}/list`;
-  const MAX_AUTO_RETRIES = 8;
+  const MAX_AUTO_RETRIES = 12;
   const RETRY_BASE_MS = 1800;
   const RETRY_MAX_MS = 45000;
   const WAITING_RECONNECT_MS = 25000;
-  const PROBE_TIMEOUT_MS = 9000;
 
   const audioElement = document.getElementById('core-audio-player');
   const playPauseButton = document.getElementById('btn-play-pause');
@@ -460,7 +459,9 @@
   }
 
   function workerUrl(sourceUrl) {
-    return `${RADIO_WORKER_BASE}/radio?url=${encodeURIComponent(sourceUrl)}`;
+    const endpoint = new URL(`${RADIO_WORKER_BASE}/radio`);
+    endpoint.searchParams.set('url', sourceUrl);
+    return endpoint.toString();
   }
 
   function clearPlaybackTimers() {
@@ -637,20 +638,6 @@
     radioContainer.appendChild(fragment);
   }
 
-  function isHlsContentType(contentType) {
-    const type = (contentType || '').toLowerCase();
-    return type.includes('application/vnd.apple.mpegurl') ||
-      type.includes('application/x-mpegurl') ||
-      type.includes('audio/mpegurl') ||
-      type.includes('vnd.apple.mpegurl');
-  }
-
-  function getProbeUrl(sourceUrl) {
-    const probe = new URL(workerUrl(sourceUrl));
-    probe.searchParams.set('probe', '1');
-    return probe.toString();
-  }
-
   function getPathname(sourceUrl) {
     try { return new URL(sourceUrl).pathname.toLowerCase(); }
     catch (_) { return ''; }
@@ -660,42 +647,7 @@
     return /\.m3u8$/i.test(getPathname(sourceUrl));
   }
 
-  function isSimplePlaylist(sourceUrl) {
-    return /\.(m3u|pls)$/i.test(getPathname(sourceUrl));
-  }
-
-  function isClearlyAudio(sourceUrl) {
-    return /\.(mp3|aac|m4a|ogg|opus|oga|wav|flac)$/i.test(getPathname(sourceUrl));
-  }
-
-  async function detectPlaybackMode(sourceUrl, proxiedUrl, token) {
-    if (isClearlyHls(sourceUrl)) return 'hls';
-    if (isClearlyAudio(sourceUrl) && !isSimplePlaylist(sourceUrl)) return 'audio';
-
-    // ตรวจชนิดสตรีมผ่าน Worker สำหรับ URL ที่ไม่มีนามสกุล,
-    // M3U/PLS และ URL ที่เป็น relay wrapper โดยไม่ดึงเสียงทั้งรายการมาไว้ในหน่วยความจำ
-    try {
-      const response = await fetchWithTimeout(getProbeUrl(sourceUrl), {
-        method: 'GET',
-        headers: { 'Accept': 'audio/*,application/vnd.apple.mpegurl,*/*' }
-      }, PROBE_TIMEOUT_MS);
-
-      if (token !== playbackToken) return 'cancelled';
-      const workerType = (response.headers.get('X-Tadio-Stream-Type') || '').toLowerCase();
-      const contentType = response.headers.get('Content-Type') || '';
-      try { await response.body?.cancel(); } catch (_) {}
-
-      if (workerType === 'hls' || isHlsContentType(contentType)) return 'hls';
-      if (workerType === 'page' || workerType === 'error') return 'unsupported';
-      return 'audio';
-    } catch (error) {
-      if (token !== playbackToken) return 'cancelled';
-      console.warn('ตรวจชนิดสตรีมไม่สำเร็จ ใช้โหมดเสียงปกติ:', error);
-      return 'audio';
-    }
-  }
-
-  async function startRadio(url, name, img) {
+  function startRadio(url, name, img) {
     const sourceUrl = String(url || '').trim();
     let parsedUrl;
     try {
@@ -731,21 +683,14 @@
     };
     playerCard.style.display = 'flex';
     uiSubtitle.textContent = `กำลังรับฟังสด: ${activeStation.name}`;
-    setStatus('กำลังตรวจสอบชนิดสตรีมและเชื่อมต่อ... ', '<i class="fa-solid fa-spinner fa-spin"></i>');
+    setStatus('กำลังเชื่อมต่อสถานีวิทยุ...', '<i class="fa-solid fa-spinner fa-spin"></i>');
     setPlayButton(false);
     renderRadioGrid(radioDataList);
 
+    // Do not make a separate probe request here. It can consume a station
+    // listener slot and, on mobile browsers, lose the user's playback gesture.
     const proxiedUrl = workerUrl(sourceUrl);
-    playbackMode = await detectPlaybackMode(sourceUrl, proxiedUrl, token);
-    if (token !== playbackToken || playbackMode === 'cancelled') return false;
-    if (playbackMode === 'unsupported') {
-      shouldPlay = false;
-      isChangingStation = false;
-      setPlayButton(false);
-      setStatus('ลิงก์นี้เป็นหน้าเว็บที่ไม่พบ URL เสียงโดยตรง กรุณาใช้ลิงก์สตรีมของสถานี');
-      return false;
-    }
-
+    playbackMode = isClearlyHls(sourceUrl) ? 'hls' : 'audio';
     isChangingStation = false;
     audioElement.preload = 'auto';
     audioElement.volume = savedVolume;
