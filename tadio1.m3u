@@ -5,9 +5,9 @@ https://lb1-live-mv.v2h-cdn.com/partner/mvtv_part/mvtv.m3u8
 https://cdn-edge.iiptvcdn.com/live_event/smil:f180-054a-38d7-ce66-f7cf.smil/playlist.m3u8
 #EXTINF:-1 tvg-chno="2" ch-number="2" tvg-id="NBT.th" tvg-name="NBT" tvg-logo="https://img1.pic.in.th/images/nbt2.png" group-title="Digital TV", NBTสำรอง
 https://live-us1.thaimomo.com/live-as/chNBT-2/playlist.m3u8
-#EXTINF:-1 tvg-chno="3" ch-number="3" tvg-id="TPBS.th" tvg-name="TPBS" tvg-logo="https://s3.dooflixlive.com/assets/images/tv/digital/thaipbs.png" group-title="Digital TV", TPBS
+#EXTINF:-1 tvg-chno="3" ch-number="3" tvg-id="ThaiPBS.th" tvg-name="ThaiPBS" tvg-logo="https://s3.dooflixlive.com/assets/images/tv/digital/thaipbs.png" group-title="Digital TV", ThaiPBS
 https://thaipbs-ophctt.cdn.byteark.com/live/playlist_480p/index.m3u8
-#EXTINF:-1 tvg-chno="3" ch-number="3" tvg-id="TPBS.th" tvg-name="TPBS" tvg-logo="https://s3.dooflixlive.com/assets/images/tv/digital/thaipbs.png" group-title="Digital TV", TPBSสำรอง
+#EXTINF:-1 tvg-chno="3" ch-number="3" tvg-id="ThaiPBS.th" tvg-name="ThaiPBS" tvg-logo="https://s3.dooflixlive.com/assets/images/tv/digital/thaipbs.png" group-title="Digital TV", ThaiPBSสำรอง
 https://live-us1.thaimomo.com/live-as/chThaipbshd-2/playlist.m3u8
 #EXTINF:-1 tvg-chno="5" ch-number="5" tvg-id="5HD.th" tvg-name="5HD" tvg-logo="https://img1.pic.in.th/images/Logo_tv5.png" group-title="Digital TV", 5HD
 https://nodelive.thaitv5hd.com/hls/tv5hdlive-for-thaitv5hdcom/master.m3u8
@@ -43,19 +43,19 @@ https://live888.gstreamcdn.com/app/ch8_111/ts:master.m3u8
 https://live888.gstreamcdn.com/app/mono29_bk/ts:master.m3u8
 #EXTINF:-1 tvg-chno="29" ch-number="29" tvg-id="MONOMAX Sports.th" tvg-name="MONOMAX Sports" tvg-logo="https://img2.pic.in.th/monosp29.jpg" group-title="Digital TV", MONOMAX Sports ST
 https://live888.gstreamcdn.com/app/monoe/ts:master.m3u8
-#EXTINF:-1 tvg-chno="30" ch-number="30" tvg-id="MCOT.th" tvg-name="MCOT" tvg-logo="https://cms.dmpcdn.com/livetv/2023/09/09/9cc40970-4ebe-11ee-9801-97f95b5eed9a_webp_original.webp" group-title="Digital TV", MCOT
+#EXTINF:-1 tvg-chno="30" ch-number="30" tvg-id="MCOTHD.th" tvg-name="MCOTHD" tvg-logo="https://cms.dmpcdn.com/livetv/2023/09/09/9cc40970-4ebe-11ee-9801-97f95b5eed9a_webp_original.webp" group-title="Digital TV", MCOTHD
 https://live888.gstreamcdn.com/app/mcot/ts:master.m3u8
-#EXTINF:-1 tvg-chno="31" ch-number="31" tvg-id="ONE.th" tvg-name="ONE" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3AE77Xd-Ezp3Pcju4GgBU1AD2YHaBEnMPW_rZ3DD6cNtO79PbkwqPGMw&s=10" group-title="Digital TV", ONE
+#EXTINF:-1 tvg-chno="31" ch-number="31" tvg-id="ONEHD.th" tvg-name="ONEHD" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3AE77Xd-Ezp3Pcju4GgBU1AD2YHaBEnMPW_rZ3DD6cNtO79PbkwqPGMw&s=10" group-title="Digital TV", ONEHD
 https://live888.gstreamcdn.com/app/one_udp2/ts:master.m3u8
-#EXTINF:-1 tvg-chno="32" ch-number="32" tvg-id="Thairath.th" tvg-name="Thairath" tvg-logo="https://cms.dmpcdn.com/livetv/2024/07/18/848915e0-44e9-11ef-9e86-a13521bc09bd_webp_original.webp" group-title="Digital TV", Thairath
+#EXTINF:-1 tvg-chno="32" ch-number="32" tvg-id="ThairathTV.th" tvg-name="ThairathTV" tvg-logo="https://cms.dmpcdn.com/livetv/2024/07/18/848915e0-44e9-11ef-9e86-a13521bc09bd_webp_original.webp" group-title="Digital TV", ThairathTV
 https://rxth.tadioplus.workers.dev/thairath-proxy.m3u8
 #EXTINF:-1 tvg-chno="33" ch-number="33" tvg-id="3HD.th" tvg-name="3HD" tvg-logo="https://cms.dmpcdn.com/livetv/2023/07/24/5ff3e270-29cc-11ee-b2f4-e9de482d866e_webp_original.webp" group-title="Digital TV", 3HD
 https://three.tadioplus.workers.dev/ch3.m3u8
 #EXTINF:-1 tvg-chno="34" ch-number="34" tvg-id="Amarin.th" tvg-name="Amarin" tvg-logo="https://media.licdn.com/dms/image/v2/C511BAQH3MPAeCMtKGA/company-background_10000/company-background_10000/0/1584487683648/amarin_television_co_ltd_cover?e=2147483647&v=beta&t=SvdwF8_ipFYDqyAY0MgRZSSGZJECl-BB7AQVOyXYkl0" group-title="Digital TV", Amarin
 https://live888.gstreamcdn.com/app/amarin_udp/ts:master.m3u8
-#EXTINF:-1 tvg-chno="35" ch-number="35" tvg-id="7HD.th" tvg-name="7HD" tvg-logo="https://media-mvtv.imgix.net/channel/134_y_YTkIZJDsbmX26owPRpAFSfW0eyz95vn4.png" group-title="Digital TV", 7HD
+#EXTINF:-1 tvg-chno="35" ch-number="35" tvg-id="CH7HD.th" tvg-name="CH7HD" tvg-logo="https://media-mvtv.imgix.net/channel/134_y_YTkIZJDsbmX26owPRpAFSfW0eyz95vn4.png" group-title="Digital TV", CH7HD
 https://live-us1.thaimomo.com/live-as/ch7hd-2/playlist.m3u8
-#EXTINF:-1 tvg-chno="36" ch-number="36" tvg-id="PPTV.th" tvg-name="PPTV" tvg-logo="https://cms.dmpcdn.com/livetv/2023/08/28/012eed00-458a-11ee-bd2b-6734a2d9e428_webp_original.webp" group-title="Digital TV", PPTV
+#EXTINF:-1 tvg-chno="36" ch-number="36" tvg-id="PPTVHD.th" tvg-name="PPTVHD" tvg-logo="https://cms.dmpcdn.com/livetv/2023/08/28/012eed00-458a-11ee-bd2b-6734a2d9e428_webp_original.webp" group-title="Digital TV", PPTVHD
 https://live-us1.thaimomo.com/live-as/chpptv-2/playlist.m3u8
 #EXTINF:-1 tvg-chno="89" ch-number="89" tvg-id="Boomerang.th" tvg-name="Boomerang" tvg-logo="https://cms.dmpcdn.com/livetv/2025/06/02/e810afc0-3fba-11f0-8cc5-8d160eb89f9f_webp_original.webp" group-title="Cartoon", Boomerang
 https://lb1-live-mv.v2h-cdn.com/partner/boom_part/boomreang.m3u8
@@ -82,7 +82,7 @@ https://live.cool-channel.com/cool/live-480P.m3u8
 #EXTINF:-1 tvg-chno="119" ch-number="119" tvg-id="Channel8.th" tvg-name="Channel8" tvg-logo="https://img2.pic.in.th/channel8.jpg" group-title="Movie", Channel8
 https://cdn-th-vip.livestreaming.in.th/ch8/ch8/playlist.m3u8
 #EXTINF:-1 tvg-chno="120" ch-number="120" tvg-id="GBN US.th" tvg-name="GBN US" tvg-logo="https://img2.pic.in.th/gbnus.jpg" group-title="Other", GBN US
-https://raw.githubusercontent.com/BellezaEmporium/IPTV_Exception/refs/heads/master/channels/us/gbnus.m3u8
+https://live1.gbnus.com/live/dhamma_high/playlist.m3u8
 #EXTINF:-1 tvg-chno="121" ch-number="121" tvg-id="Boonniyom TV.th" tvg-name="Boonniyom TV" tvg-logo="https://img5.pic.in.th/file/secure-sv1/boonniyomtv.png" group-title="Other", Boonniyom TV
 https://raw.githubusercontent.com/teera3447/m3u8thhhhhh/refs/heads/main/bntv.m3u8
 #EXTINF:-1 tvg-chno="122" ch-number="122" tvg-id="Police TV.th" tvg-name="Police TV" tvg-logo="https://img2.pic.in.th/policetv.jpg" group-title="Other", Police TV
@@ -101,8 +101,8 @@ https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/play
 https://ramach.ddns.net/live/ramalive/index.m3u8
 #EXTINF:-1 tvg-chno="129" ch-number="129" tvg-id="TEST.th" tvg-name="TEST" tvg-logo="" group-title="TEST", Plook
 https://plook.tadioplus.workers.dev/plook.m3u8
-#EXTINF:-1 tvg-chno="130" ch-number="130" tvg-id="Tadio Empty" tvg-name="Tadio Empty" tvg-logo="" group-title="TEST", TADIO EMPTY
-https://
+#EXTINF:-1 tvg-chno="130" ch-number="130" tvg-id="ETV" tvg-name="ETV" tvg-logo="https://static.wikia.nocookie.net/logos/images/e/e6/ETV_Thailand.png/revision/latest?cb=20240306003844&path-prefix=vi" group-title="Education", ETV
+http://150.95.66.20:1935/live/livestream/playlist.m3u8
 #EXTINF:-1 tvg-chno="131" ch-number="131" tvg-id="NHK WORLD.jp" tvg-name="NHK WORLD" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPOhkWJfkm-FcT4agmxooYSDpQbvXjMkbygX7ELFiIag&s=10" group-title="News", NHK WORLD
 https://media-tyo.hls.nhkworld.jp/hls/w/live/master.m3u8
 #EXTINF:-1 tvg-chno="201" ch-number="201" tvg-id="DLTV1.th" tvg-name="DLTV1" tvg-logo="https://dltv.ac.th/themes/default/assets/images/DLTV/logo-channel-01.png" group-title="Education", DLTV1
