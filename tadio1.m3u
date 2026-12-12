@@ -44,7 +44,7 @@ https://live888.gstreamcdn.com/app/mono29_bk/ts:master.m3u8
 #EXTINF:-1 tvg-chno="29" ch-number="29" tvg-id="MONOMAX Sports.th" tvg-name="MONOMAX Sports" tvg-logo="https://img2.pic.in.th/monosp29.jpg" group-title="Digital TV", MONOMAX Sports ST
 https://live888.gstreamcdn.com/app/monoe/ts:master.m3u8
 #EXTINF:-1 tvg-chno="30" ch-number="30" tvg-id="MCOTHD.th" tvg-name="MCOTHD" tvg-logo="https://cms.dmpcdn.com/livetv/2023/09/09/9cc40970-4ebe-11ee-9801-97f95b5eed9a_webp_original.webp" group-title="Digital TV", MCOTHD
-https://live888.gstreamcdn.com/app/mcot/ts:master.m3u8
+https://mcothd-streaming-edge-cdn.mcot.net/tencentmcot/smil:tencentmcot.smil/playlist.m3u8
 #EXTINF:-1 tvg-chno="31" ch-number="31" tvg-id="ONEHD.th" tvg-name="ONEHD" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT3AE77Xd-Ezp3Pcju4GgBU1AD2YHaBEnMPW_rZ3DD6cNtO79PbkwqPGMw&s=10" group-title="Digital TV", ONEHD
 https://live888.gstreamcdn.com/app/one_udp2/ts:master.m3u8
 #EXTINF:-1 tvg-chno="32" ch-number="32" tvg-id="ThairathTV.th" tvg-name="ThairathTV" tvg-logo="https://cms.dmpcdn.com/livetv/2024/07/18/848915e0-44e9-11ef-9e86-a13521bc09bd_webp_original.webp" group-title="Digital TV", ThairathTV
@@ -99,12 +99,12 @@ https://lb1-live-mv.v2h-cdn.com/partner/mv_plus_part/mvmall_plus.m3u8
 https://cdn-edge.iiptvcdn.com/live_event/smil:d36f-93c1-9c58-fdcc-427f.smil/playlist.m3u8
 #EXTINF:-1 tvg-chno="128" ch-number="128" tvg-id="RAMA Channel.th" tvg-name="RAMA Channel" tvg-logo="https://www.rama.mahidol.ac.th/ramachannel/wp-content/uploads/2023/03/logo-rama-topA.png" group-title="Other", RAMA Channel
 https://ramach.ddns.net/live/ramalive/index.m3u8
-#EXTINF:-1 tvg-chno="129" ch-number="129" tvg-id="TEST.th" tvg-name="TEST" tvg-logo="" group-title="TEST", Plook
-https://plook.tadioplus.workers.dev/plook.m3u8
-#EXTINF:-1 tvg-chno="130" ch-number="130" tvg-id="ETV" tvg-name="ETV" tvg-logo="https://static.wikia.nocookie.net/logos/images/e/e6/ETV_Thailand.png/revision/latest?cb=20240306003844&path-prefix=vi" group-title="Education", ETV
-http://150.95.66.20:1935/live/livestream/playlist.m3u8
-#EXTINF:-1 tvg-chno="131" ch-number="131" tvg-id="NHK WORLD.jp" tvg-name="NHK WORLD" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPOhkWJfkm-FcT4agmxooYSDpQbvXjMkbygX7ELFiIag&s=10" group-title="News", NHK WORLD
+#EXTINF:-1 tvg-chno="129" ch-number="129" tvg-id="NHK WORLD.jp" tvg-name="NHK WORLD" tvg-logo="https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTPOhkWJfkm-FcT4agmxooYSDpQbvXjMkbygX7ELFiIag&s=10" group-title="News", NHK WORLD
 https://media-tyo.hls.nhkworld.jp/hls/w/live/master.m3u8
+#EXTINF:-1 tvg-chno="199" ch-number="199" tvg-id="TEST.th" tvg-name="TEST" tvg-logo="" group-title="TEST", Plook
+https://plook.tadioplus.workers.dev/plook.m3u8
+#EXTINF:-1 tvg-chno="200" ch-number="200" tvg-id="ETV" tvg-name="ETV" tvg-logo="https://cms.dmpcdn.com/livetv/2017/10/17/31a68f7b-d24e-43e0-9403-22f5e48f081b.png" group-title="Education", ETV
+https://www.etvthai.tv/hls/live/livestream/playlist.m3u8
 #EXTINF:-1 tvg-chno="201" ch-number="201" tvg-id="DLTV1.th" tvg-name="DLTV1" tvg-logo="https://dltv.ac.th/themes/default/assets/images/DLTV/logo-channel-01.png" group-title="Education", DLTV1
 https://cdn-live.dltv.ac.th/dltv01.m3u8
 #EXTINF:-1 tvg-chno="202" ch-number="202" tvg-id="DLTV2.th" tvg-name="DLTV2" tvg-logo="https://dltv.ac.th/themes/default/assets/images/DLTV/logo-channel-02.png" group-title="Education", DLTV2
@@ -135,4 +135,5 @@ https://cdn-live.dltv.ac.th/dltv13.m3u8
 https://cdn-live.dltv.ac.th/dltv14.m3u8
 #EXTINF:-1 tvg-chno="215" ch-number="215" tvg-id="DLTV15.th" tvg-name="DLTV15" tvg-logo="https://dltv.ac.th/themes/default/assets/images/DLTV/logo-channel-15.png" group-title="Education", DLTV15
 https://cdn-live.dltv.ac.th/dltv15.m3u8
-
+#EXTINF:-1 tvg-chno="300" ch-number="300" tvg-id="Test1.th" tvg-name="Test1" tvg-logo="" group-title="Test", Test1
+https://live.bangkokstream.com:19360/suwannabhumi/suwannabhumi.m3u8
