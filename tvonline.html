@@ -324,7 +324,20 @@ body.theater #main{padding-right:24px}
     return "hls";
   }
 
+  function isMcotChannel(ch) {
+    return !!ch && (/mcothd-streaming-edge-cdn\\.mcot\\.net/i.test(ch.url) || /mcot/i.test(ch.name));
+  }
+
   function buildStages(ch) {
+    // MCOT serves a master HLS playlist with relative chunklist URLs.
+    // Keep the original URL as the base so HLS.js/native HLS can resolve
+    // chunklist and media-segment paths against the correct directory.
+    if (isMcotChannel(ch)) {
+      return [
+        { url: ch.url, viaProxy: false, label: "กำลังเชื่อมต่อ MCOT โดยตรง..." }
+      ];
+    }
+
     const isHttp = ch.url.startsWith("http://");
     const proxyUrl = `${WORKER}/proxy?url=${encodeURIComponent(ch.url)}`;
     if (isHttp && location.protocol === "https:") {
@@ -399,7 +412,9 @@ body.theater #main{padding-right:24px}
 
   function armWatchdog(session, stages) {
     clearTimeout(stallTimer);
-    const timeout = hasStarted ? 8000 : 9500;
+    const timeout = isMcotChannel(currentChannel)
+      ? (hasStarted ? 12000 : 25000)
+      : (hasStarted ? 8000 : 9500);
     stallTimer = setTimeout(() => {
       if (session !== playSession || userPaused || !currentChannel) return;
       if (!hasStarted && stageIndex + 1 < stages.length) {
@@ -477,7 +492,7 @@ body.theater #main{padding-right:24px}
         enableWorker: true,
         lowLatencyMode: false,
         startLevel: -1,
-        capLevelToPlayerSize: true,
+        capLevelToPlayerSize: !isMcotChannel(currentChannel),
         maxBufferLength: 16,
         maxMaxBufferLength: 30,
         backBufferLength: 4,
