@@ -9,6 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/video.js@8.24.1/dist/video-js.min.css">
 <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@300;400;500;600&display=swap" rel="stylesheet">
 <style>
 :root{
@@ -235,6 +236,20 @@ body.theater #main{padding-right:24px}
 @media(orientation:landscape) and (max-width:860px){
   #player-wrapper{max-height:72vh;aspect-ratio:16/9}
 }
+.player-tools{position:relative;display:flex;align-items:center;height:100%;flex:none}
+.tool-btn{border:none;background:transparent;color:#fff;font:inherit;font-size:13px;height:100%;padding:0 12px;cursor:pointer;display:inline-flex;align-items:center;gap:6px}
+.tool-btn:hover{color:var(--accent)}
+.tool-btn.hidden{display:none}
+.q-menu{position:absolute;bottom:100%;right:0;margin-bottom:6px;min-width:140px;background:rgba(17,17,17,.96);border:1px solid #2a2a2a;border-radius:10px;padding:6px;display:none;flex-direction:column;max-height:60vh;overflow:auto}
+.q-menu.open{display:flex}
+.q-menu button{background:none;border:none;color:#fff;font:inherit;font-size:13px;text-align:left;padding:8px 12px;border-radius:6px;cursor:pointer}
+.q-menu button:hover{background:#262626}
+.q-menu button.sel{color:var(--accent);font-weight:500}
+#player-wrapper:fullscreen{border-radius:0;max-height:none}
+.video-js{position:absolute;inset:0;width:100%;height:100%;z-index:0;background:#000;font-family:'Kanit',system-ui,sans-serif}
+.video-js .vjs-big-play-button,.video-js .vjs-error-display{display:none!important}
+.video-js .vjs-play-progress,.video-js .vjs-volume-level{background:var(--accent)}
+.video-js .vjs-control-bar{background:linear-gradient(transparent,rgba(0,0,0,.75))}
 </style>
 </head>
 <body>
@@ -255,13 +270,18 @@ body.theater #main{padding-right:24px}
 <div id="app">
   <div id="main">
     <div id="player-wrapper">
-      <video id="tv-player" controls playsinline webkit-playsinline preload="auto"></video>
+      <video id="tv-player" class="video-js vjs-big-play-centered" controls playsinline webkit-playsinline preload="auto"></video>
       <div class="player-badge" id="player-badge"><i class="fa-solid fa-circle-notch fa-spin"></i> <span id="badge-text">กำลังเชื่อมต่อ...</span></div>
       <div class="player-overlay" id="player-overlay">
         <i class="fa-solid fa-tv hero-icon"></i>
         <h2 id="overlay-title">เลือกช่องทีวีที่ต้องการรับชม</h2>
         <p id="overlay-desc">กดลูกศรขึ้น/ลงเพื่อเปลี่ยนช่อง หรือกด / เพื่อค้นหา</p>
         <button class="btn-retry hidden" id="overlay-retry"><i class="fa-solid fa-rotate-right"></i> ลองเชื่อมต่อใหม่</button>
+      </div>
+      <div class="player-tools">
+        <button class="tool-btn hidden" id="q-btn" title="คุณภาพวิดีโอ"><i class="fa-solid fa-gear"></i> <span id="q-label">Auto</span></button>
+        <button class="tool-btn" id="fs-btn" title="เต็มจอ"><i class="fa-solid fa-expand"></i></button>
+        <div class="q-menu" id="q-menu"></div>
       </div>
     </div>
   </div>
@@ -285,7 +305,8 @@ body.theater #main{padding-right:24px}
 
 <button class="back-top-btn" id="back-top-btn" title="กลับไปด้านบน"><i class="fa-solid fa-arrow-up"></i> ด้านบน</button>
 
-<script defer src="https://cdn.jsdelivr.net/npm/hls.js@1.5.17/dist/hls.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/video.js@8.24.1/dist/video.min.js"></script>
+<script>window.videojs||document.write('<script src="https://cdnjs.cloudflare.com/ajax/libs/video.js/8.24.1/video.min.js"><\/script>')</script>
 <script>
 (() => {
   const WORKER = "https://iptv.tadioplus.workers.dev";
@@ -293,26 +314,78 @@ body.theater #main{padding-right:24px}
   const FAV_KEY = "tadioplus_tv_favorites";
   const RECENT_KEY = "tadioplus_tv_recent";
   const THEME_KEY = "tadioplus_tv_theme";
+  const QUALITY_KEY = "tadioplus_tv_quality";
   const FALLBACK_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><rect width="50" height="50" fill="#9a9a9a" opacity=".25"/><text x="25" y="30" font-size="12" text-anchor="middle" fill="#9a9a9a">TV</text></svg>'
   );
+  const STREAM_MIME = { mp4: "video/mp4", m4v: "video/mp4", mov: "video/mp4", webm: "video/webm", ogg: "video/ogg" };
 
   const $ = id => document.getElementById(id);
-  const videoEl = $("tv-player"), statusEl = $("status"), listEl = $("channel-list"),
+  const statusEl = $("status"), listEl = $("channel-list"),
         searchEl = $("search"), clearBtn = $("search-clear"), navEl = $("nav"),
         overlayEl = $("player-overlay"), overlayTitle = $("overlay-title"),
         overlayDesc = $("overlay-desc"), overlayRetry = $("overlay-retry"),
         badgeEl = $("player-badge"), badgeText = $("badge-text"),
-        theaterBtn = $("theater-btn"), themeBtn = $("theme-btn"), backTopBtn = $("back-top-btn");
+        theaterBtn = $("theater-btn"), themeBtn = $("theme-btn"), backTopBtn = $("back-top-btn"),
+        qBtn = $("q-btn"), qMenu = $("q-menu"), qLabel = $("q-label"), fsBtn = $("fs-btn"), wrapEl = $("player-wrapper");
 
   const safeJson = (k, fb) => { try { const r = localStorage.getItem(k); return r ? JSON.parse(r) : fb; } catch { return fb; } };
 
+  if (!window.videojs) {
+    statusEl.innerHTML = '<i class="fa-solid fa-triangle-exclamation" style="color:#e74c3c"></i> โหลดตัวเล่นวิดีโอไม่สำเร็จ กรุณารีเฟรชหน้า';
+    return;
+  }
+
+  /* ---------- Video.js player ---------- */
+  const nativeHls = !!(videojs.browser.IS_SAFARI || videojs.browser.IS_IOS);
+  try { videojs.Vhs.BANDWIDTH_VARIANCE = 1.5; } catch {} // เลือกคุณภาพแบบเผื่อ: ต้องมีแบนด์วิดท์เกิน 1.5 เท่าของบิตเรตก่อนขยับขึ้น
+  const player = videojs("tv-player", {
+    controls: true,
+    autoplay: false,
+    preload: "auto",
+    fill: true,
+    liveui: true,
+    playsinline: true,
+    controlBar: { fullscreenToggle: !wrapEl.requestFullscreen },
+    html5: {
+      vhs: {
+        overrideNative: !nativeHls,
+        withCredentials: false,
+        // เริ่มที่ความละเอียดต่ำสุดแล้วค่อยไต่ขึ้น (ห้ามใช้คู่กับ useBandwidthFromLocalStorage เพราะจะปิดตัวนี้)
+        enableLowInitialPlaylist: true,
+        // วัดความเร็วจากสตรีมของช่องนั้นจริงๆ แทนค่าประมาณรวมของเบราว์เซอร์ (navigator.connection)
+        useNetworkInformationApi: false
+      },
+      nativeAudioTracks: nativeHls,
+      nativeVideoTracks: nativeHls
+    }
+  });
+  // keep #tv-player pointing at the real media element (remote-agent.js expects that)
+  const vjsEl = player.el();
+  vjsEl.id = "tv-player-vjs";
+  const firstVideo = vjsEl.querySelector("video");
+  if (firstVideo) firstVideo.id = "tv-player";
+  const techEl = () => { const t = player.tech(true); return t ? t.el() : null; };
+  player.ready(() => {
+    const el = techEl();
+    if (el && el.id !== "tv-player") {
+      const old = document.getElementById("tv-player");
+      if (old && old !== el) old.id = "";
+      el.id = "tv-player";
+    }
+  });
+  const qLevels = player.qualityLevels();
+  // ย้ายปุ่มคุณภาพ/เต็มจอเข้าไปในแถบควบคุมด้านล่างของ Video.js
+  const toolsEl = document.querySelector(".player-tools");
+  const barComp = player.getChild("controlBar");
+  if (toolsEl && barComp) barComp.el().appendChild(toolsEl);
+
   let channels = [], channelMap = new Map(), visible = [];
   let renderToken = 0, lastText = null;
-  let hls = null, mpegtsPlayer = null, mpegtsLoading = null;
+  let mpegtsPlayer = null, mpegtsLoading = null;
   let currentMode = null, currentChannel = null, activeEl = null;
-  let playSession = 0, stallTimer = null, badgeTimer = null;
-  let hasStarted = false, userPaused = false, stageIndex = 0;
+  let playSession = 0, stallTimer = null, badgeTimer = null, stageStartedAt = 0;
+  let hasStarted = false, userPaused = false, stageIndex = 0, reconnects = 0, onFail = null;
   let favorites = new Set(safeJson(FAV_KEY, []));
   let recents = safeJson(RECENT_KEY, []);
 
@@ -324,20 +397,7 @@ body.theater #main{padding-right:24px}
     return "hls";
   }
 
-  function isMcotChannel(ch) {
-    return !!ch && (/mcothd-streaming-edge-cdn\\.mcot\\.net/i.test(ch.url) || /mcot/i.test(ch.name));
-  }
-
   function buildStages(ch) {
-    // MCOT serves a master HLS playlist with relative chunklist URLs.
-    // Keep the original URL as the base so HLS.js/native HLS can resolve
-    // chunklist and media-segment paths against the correct directory.
-    if (isMcotChannel(ch)) {
-      return [
-        { url: ch.url, viaProxy: false, label: "กำลังเชื่อมต่อ MCOT โดยตรง..." }
-      ];
-    }
-
     const isHttp = ch.url.startsWith("http://");
     const proxyUrl = `${WORKER}/proxy?url=${encodeURIComponent(ch.url)}`;
     if (isHttp && location.protocol === "https:") {
@@ -359,7 +419,7 @@ body.theater #main{padding-right:24px}
       const s = document.createElement("script");
       s.src = "https://cdn.jsdelivr.net/npm/mpegts.js@1.7.3/dist/mpegts.min.js";
       s.onload = () => resolve(window.mpegts);
-      s.onerror = reject;
+      s.onerror = () => { mpegtsLoading = null; reject(); };
       document.head.appendChild(s);
     });
     return mpegtsLoading;
@@ -379,13 +439,100 @@ body.theater #main{padding-right:24px}
     badgeEl.classList.remove("show");
   }
 
+  function tryPlay() {
+    const p = player.play();
+    if (p && p.catch) p.catch(e => {
+      if (e && e.name === "NotAllowedError") {
+        player.muted(true);
+        const q = player.play();
+        if (q && q.catch) q.catch(() => {});
+      }
+    });
+  }
+
+  /* ---------- quality menu (Video.js quality levels) ---------- */
+  let qPref = "auto", qOpts = [], qTimer = null;
+  try { qPref = localStorage.getItem(QUALITY_KEY) || "auto"; } catch {}
+
+  function updateQLabel() {
+    const cur = qLevels[qLevels.selectedIndex];
+    const h = cur && cur.height;
+    qLabel.textContent = qPref === "auto" ? (h ? "Auto · " + h + "p" : "Auto") : (h ? h + "p" : +qPref + "p");
+  }
+
+  function renderQMenu() {
+    qMenu.replaceChildren();
+    const add = (val, text) => {
+      const b = document.createElement("button");
+      b.dataset.q = val;
+      b.textContent = text;
+      if (String(qPref) === String(val)) b.classList.add("sel");
+      qMenu.appendChild(b);
+    };
+    add("auto", "Auto");
+    qOpts.forEach(o => add(o.h, o.h + "p"));
+  }
+
+  function applyQuality() {
+    if (qOpts.length < 2) return;
+    let pickIdx = -1;
+    if (qPref !== "auto") {
+      const h = +qPref;
+      let pick = null;
+      for (const o of qOpts) if (o.h <= h && (!pick || o.h > pick.h)) pick = o;
+      if (!pick) pick = qOpts[qOpts.length - 1];
+      pickIdx = pick.i;
+    }
+    for (let i = 0; i < qLevels.length; i++) qLevels[i].enabled = pickIdx < 0 || i === pickIdx;
+    renderQMenu();
+    updateQLabel();
+  }
+
+  function buildQuality() {
+    const best = new Map();
+    for (let i = 0; i < qLevels.length; i++) {
+      const l = qLevels[i];
+      if (!l.height) continue;
+      const cur = best.get(l.height);
+      if (!cur || (l.bitrate || 0) > cur.br) best.set(l.height, { i, h: l.height, br: l.bitrate || 0 });
+    }
+    qOpts = [...best.values()].sort((a, b) => b.h - a.h);
+    qBtn.classList.toggle("hidden", qOpts.length < 2);
+    applyQuality();
+  }
+
+  const scheduleQuality = () => { clearTimeout(qTimer); qTimer = setTimeout(buildQuality, 120); };
+  qLevels.on("addqualitylevel", scheduleQuality);
+  qLevels.on("removequalitylevel", scheduleQuality);
+  qLevels.on("change", updateQLabel);
+
+  qBtn.addEventListener("click", e => { e.stopPropagation(); qMenu.classList.toggle("open"); });
+  qMenu.addEventListener("click", e => {
+    const b = e.target.closest("button");
+    if (!b) return;
+    qPref = b.dataset.q;
+    try { localStorage.setItem(QUALITY_KEY, qPref); } catch {}
+    applyQuality();
+    qMenu.classList.remove("open");
+  });
+  document.addEventListener("click", () => qMenu.classList.remove("open"));
+
+  function toggleFullscreen() {
+    if (document.fullscreenElement) document.exitFullscreen();
+    else if (wrapEl.requestFullscreen) wrapEl.requestFullscreen().catch(() => {});
+    else player.requestFullscreen();
+  }
+  if (!wrapEl.requestFullscreen) fsBtn.classList.add("hidden");
+  fsBtn.addEventListener("click", toggleFullscreen);
+
+  /* ---------- playback ---------- */
   function cleanupPlayer() {
     clearTimeout(stallTimer);
     stallTimer = null;
-    if (hls) {
-      try { hls.destroy(); } catch {}
-      hls = null;
-    }
+    onFail = null;
+    qBtn.classList.add("hidden");
+    qMenu.classList.remove("open");
+    qOpts = [];
     if (mpegtsPlayer) {
       try {
         mpegtsPlayer.pause();
@@ -395,9 +542,6 @@ body.theater #main{padding-right:24px}
       } catch {}
       mpegtsPlayer = null;
     }
-    videoEl.pause();
-    videoEl.removeAttribute("src");
-    videoEl.load();
   }
 
   function showError(ch) {
@@ -412,18 +556,16 @@ body.theater #main{padding-right:24px}
 
   function armWatchdog(session, stages) {
     clearTimeout(stallTimer);
-    const timeout = isMcotChannel(currentChannel)
-      ? (hasStarted ? 12000 : 25000)
-      : (hasStarted ? 8000 : 9500);
+    const timeout = hasStarted ? 8000 : 9500;
     stallTimer = setTimeout(() => {
       if (session !== playSession || userPaused || !currentChannel) return;
       if (!hasStarted && stageIndex + 1 < stages.length) {
         stageIndex++;
         runStage(session, stages);
-      } else if (hasStarted && hls) {
-        showBadge("สัญญาณสะดุด กำลังกู้คืน...");
-        hls.startLoad();
-        armWatchdog(session, stages);
+      } else if (hasStarted && reconnects < 3) {
+        reconnects++;
+        showBadge("สัญญาณสะดุด กำลังเชื่อมต่อใหม่...");
+        runStage(session, stages);
       } else {
         showError(currentChannel);
       }
@@ -435,6 +577,7 @@ body.theater #main{padding-right:24px}
     cleanupPlayer();
     hasStarted = false;
     userPaused = false;
+    stageStartedAt = Date.now();
 
     const stage = stages[stageIndex];
     const type = detectStreamType(currentChannel.url);
@@ -450,12 +593,14 @@ body.theater #main{padding-right:24px}
         showError(currentChannel);
       }
     };
+    onFail = tryNextOrFail;
 
     if (type === "mpegts") {
       try {
         const mpegts = await ensureMpegts();
         if (session !== playSession) return;
-        if (mpegts && mpegts.getFeatureList().mseLivePlayback) {
+        const el = techEl();
+        if (mpegts && el && mpegts.getFeatureList().mseLivePlayback) {
           mpegtsPlayer = mpegts.createPlayer({
             type: "mpegts",
             isLive: true,
@@ -466,10 +611,9 @@ body.theater #main{padding-right:24px}
             liveBufferLatencyMaxLatency: 4.5,
             liveBufferLatencyMinRemain: 1.0
           });
-          mpegtsPlayer.attachMediaElement(videoEl);
+          mpegtsPlayer.attachMediaElement(el);
           mpegtsPlayer.load();
-          const p = mpegtsPlayer.play();
-          if (p && p.catch) p.catch(() => {});
+          tryPlay();
           mpegtsPlayer.on(mpegts.Events.ERROR, tryNextOrFail);
           return;
         }
@@ -480,62 +624,14 @@ body.theater #main{padding-right:24px}
     }
 
     if (type === "native") {
-      videoEl.src = stage.url;
-      videoEl.onerror = tryNextOrFail;
-      const p = videoEl.play();
-      if (p && p.catch) p.catch(() => {});
+      const ext = currentChannel.url.split("?")[0].split("#")[0].split(".").pop().toLowerCase();
+      player.src({ src: stage.url, type: STREAM_MIME[ext] || "video/mp4" });
+      tryPlay();
       return;
     }
 
-    if (window.Hls && window.Hls.isSupported()) {
-      hls = new window.Hls({
-        enableWorker: true,
-        lowLatencyMode: false,
-        startLevel: -1,
-        capLevelToPlayerSize: !isMcotChannel(currentChannel),
-        maxBufferLength: 16,
-        maxMaxBufferLength: 30,
-        backBufferLength: 4,
-        manifestLoadingTimeOut: 8000,
-        manifestLoadingMaxRetry: 1,
-        levelLoadingTimeOut: 8000,
-        fragLoadingTimeOut: 10000,
-        fragLoadingMaxRetry: 2,
-        xhrSetup(xhr) {
-          xhr.withCredentials = false;
-        }
-      });
-      hls.loadSource(stage.url);
-      hls.attachMedia(videoEl);
-
-      hls.on(window.Hls.Events.MANIFEST_PARSED, () => {
-        if (session !== playSession || userPaused) return;
-        const p = videoEl.play();
-        if (p && p.catch) p.catch(() => {});
-      });
-
-      let mediaRecoveries = 0;
-      hls.on(window.Hls.Events.ERROR, (_, data) => {
-        if (session !== playSession || !data || !data.fatal) return;
-        if (data.type === window.Hls.ErrorTypes.MEDIA_ERROR && mediaRecoveries < 2) {
-          mediaRecoveries++;
-          hls.recoverMediaError();
-          return;
-        }
-        tryNextOrFail();
-      });
-      return;
-    }
-
-    if (videoEl.canPlayType("application/vnd.apple.mpegurl")) {
-      videoEl.src = stage.url;
-      videoEl.onerror = tryNextOrFail;
-      const p = videoEl.play();
-      if (p && p.catch) p.catch(() => {});
-      return;
-    }
-
-    tryNextOrFail();
+    player.src({ src: stage.url, type: "application/x-mpegURL" });
+    tryPlay();
   }
 
   function play(ch) {
@@ -543,6 +639,7 @@ body.theater #main{padding-right:24px}
     currentChannel = ch;
     const session = ++playSession;
     stageIndex = 0;
+    reconnects = 0;
     addRecent(ch);
 
     if (activeEl) activeEl.classList.remove("is-active");
@@ -559,12 +656,7 @@ body.theater #main{padding-right:24px}
     statusEl.innerHTML = '<i class="fa-solid fa-satellite-dish" style="color:var(--accent)"></i> กำลังเล่น <b></b>';
     statusEl.querySelector("b").textContent = ch.name;
 
-    const stages = buildStages(ch);
-    if (!window.Hls && detectStreamType(ch.url) === "hls" && document.readyState !== "complete") {
-      window.addEventListener("load", () => runStage(session, stages), { once: true });
-    } else {
-      runStage(session, stages);
-    }
+    runStage(session, buildStages(ch));
 
     if ("mediaSession" in navigator) {
       navigator.mediaSession.metadata = new MediaMetadata({
@@ -578,25 +670,36 @@ body.theater #main{padding-right:24px}
     }
   }
 
-  videoEl.addEventListener("playing", () => {
+  player.on("error", () => {
+    const err = player.error();
+    if (!err) return;
+    console.warn("video.js error", err.code, err.message);
+    player.error(null);
+    const f = onFail;
+    if (f) f();
+  });
+  player.on("playing", () => {
     hasStarted = true;
+    reconnects = 0;
     userPaused = false;
     clearTimeout(stallTimer);
     hideBadge();
     overlayEl.classList.add("hidden");
   });
-  videoEl.addEventListener("pause", () => {
+  player.on("pause", () => {
+    if (Date.now() - stageStartedAt < 800) return;
     clearTimeout(stallTimer);
-    if (!videoEl.seeking && !document.hidden) userPaused = true;
+    if (!player.seeking() && !document.hidden) userPaused = true;
   });
-  videoEl.addEventListener("play", () => { userPaused = false; });
-  videoEl.addEventListener("waiting", () => {
+  player.on("play", () => { userPaused = false; });
+  player.on("waiting", () => {
     if (hasStarted && currentChannel) {
       showBadge("กำลังโหลดบัฟเฟอร์...");
       armWatchdog(playSession, buildStages(currentChannel));
     }
   });
 
+  /* ---------- UI (unchanged) ---------- */
   function applyTheme(mode) {
     const light = mode === "light";
     document.body.classList.toggle("light", light);
@@ -860,11 +963,8 @@ body.theater #main{padding-right:24px}
     if (e.key === "/") { e.preventDefault(); searchEl.focus(); }
     else if (e.key === "ArrowUp") { e.preventDefault(); zap(-1); }
     else if (e.key === "ArrowDown") { e.preventDefault(); zap(1); }
-    else if (e.key.toLowerCase() === "m") { videoEl.muted = !videoEl.muted; }
-    else if (e.key.toLowerCase() === "f") {
-      if (document.fullscreenElement) document.exitFullscreen();
-      else if (videoEl.requestFullscreen) videoEl.requestFullscreen();
-    }
+    else if (e.key.toLowerCase() === "m") { player.muted(!player.muted()); }
+    else if (e.key.toLowerCase() === "f") toggleFullscreen();
   });
 
   window.TadioRemote = {
@@ -875,18 +975,18 @@ body.theater #main{padding-right:24px}
       return {
         kind: "tv",
         title: currentChannel ? currentChannel.name : "Tadio+ TV",
-        playing: !videoEl.paused,
-        volume: videoEl.volume,
-        muted: videoEl.muted,
+        playing: !player.paused(),
+        volume: player.volume(),
+        muted: player.muted(),
         channelIndex: Math.max(0, index),
         channelCount: visible.length || channels.length
       };
     },
-    play() { return videoEl.play(); },
-    pause() { videoEl.pause(); },
-    toggle() { return videoEl.paused ? videoEl.play() : videoEl.pause(); },
-    setVolume(v) { videoEl.volume = Math.max(0, Math.min(1, Number(v))); },
-    setMuted(v) { videoEl.muted = !!v; },
+    play() { return player.play(); },
+    pause() { player.pause(); },
+    toggle() { return player.paused() ? player.play() : player.pause(); },
+    setVolume(v) { player.volume(Math.max(0, Math.min(1, Number(v)))); },
+    setMuted(v) { player.muted(!!v); },
     next() { zap(1); },
     prev() { zap(-1); },
     select(index) {
