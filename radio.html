@@ -401,7 +401,7 @@ body.dark-theme h1{color:#fb923c}
 
   const RADIO_WORKER_BASE = 'https://radio.tadioplus.workers.dev';
   const LIST_URL = `${RADIO_WORKER_BASE}/list`;
-  const MAX_AUTO_RETRIES = 12;
+  const MAX_AUTO_RETRIES = 4;
   const RETRY_BASE_MS = 1800;
   const RETRY_MAX_MS = 45000;
   const WAITING_RECONNECT_MS = 25000;
@@ -852,7 +852,9 @@ body.dark-theme h1{color:#fb923c}
     if (token !== playbackToken || !activeStation || !shouldPlay || retryTimer) return;
 
     if (retryCount >= MAX_AUTO_RETRIES) {
-      setStatus('เชื่อมต่อไม่สำเร็จหลายครั้ง กรุณากด Play เพื่อลองใหม่');
+      setStatus('สถานีนี้เชื่อมต่อไม่ได้ กด Play เพื่อลองใหม่ หรือเลือกสถานีอื่น');
+      shouldPlay = false;
+      audioElement.pause();
       setPlayButton(false);
       return;
     }
@@ -905,8 +907,21 @@ body.dark-theme h1{color:#fb923c}
   function manualPlay() {
     if (!activeStation) return;
     shouldPlay = true;
+    const gaveUp = retryCount >= MAX_AUTO_RETRIES;
     retryCount = 0;
     clearPlaybackTimers();
+
+    // หลังเลิกลองแล้ว ตัวเล่นเดิมใช้ต่อไม่ได้ ต้องโหลดใหม่
+    if (gaveUp) {
+      if (playbackMode === 'hls') {
+        destroyHls();
+        resetMediaElement();
+        playHls(workerUrl(activeStation.streamUrl), playbackToken);
+      } else {
+        reconnectDirectOrNative(playbackToken);
+      }
+      return;
+    }
 
     if (playbackMode === 'hls') {
       if (hlsInstance) {

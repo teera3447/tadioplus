@@ -563,7 +563,7 @@ body.theater #main{padding-right:24px}
 
   function armWatchdog(session, stages) {
     clearTimeout(stallTimer);
-    const timeout = hasStarted ? 8000 : 9500;
+    const timeout = hasStarted ? 15000 : 9500;
     stallTimer = setTimeout(() => {
       if (session !== playSession || userPaused || !currentChannel) return;
       if (!hasStarted && stageIndex + 1 < stages.length) {
