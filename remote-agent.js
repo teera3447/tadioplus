@@ -99,7 +99,7 @@
       setInterval(sendState,2500);
       const media=document.querySelector(kind==="radio"?"#core-audio-player":"#tv-player");
       if(media)["play","pause","volumechange","loadedmetadata","ended"].forEach(ev=>media?.addEventListener(ev,sendState));
-    }catch(e){console.error("Tadio+ Remote:",e);const n=document.createElement("div");n.textContent="Tadio+ Remote: "+e.message;n.style.cssText="position:fixed;bottom:12px;right:12px;background:#401d16;color:white;padding:12px;border-radius:10px;z-index:2147483000";document.body.append(n);}
+    }catch(e){console.error("Tadio+ Remote:",e);const n=document.createElement("div");n.textContent="เชื่อมต่อรีโมตไม่ได้ ยังดูและฟังต่อได้ตามปกติ โหลดหน้าใหม่เพื่อลองอีกครั้ง";n.style.cssText="position:fixed;bottom:12px;right:12px;background:#401d16;color:white;padding:12px;border-radius:10px;z-index:2147483000";document.body.append(n);}
   }
   if(document.readyState==="loading")document.addEventListener("DOMContentLoaded",start,{once:true});else start();
 })();

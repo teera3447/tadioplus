@@ -69,7 +69,7 @@
     h1 { 
       margin-top: 70px; 
       font-size: 28px; 
-      color: #ff4757; 
+      color: #c2410c; 
       letter-spacing: 1px; 
     }
     
@@ -107,8 +107,8 @@
     }
 
     #input-search:focus { 
-      border-color: #ff4757; 
-      box-shadow: 0 0 12px rgba(255, 71, 87, 0.2); 
+      border-color: #c2410c; 
+      box-shadow: 0 4px 12px rgba(0,0,0,0.12); 
     }
 
     /* ส่วนควบคุมการเล่นวิทยุ */
@@ -142,7 +142,7 @@
       font-size: 1.2em; 
       font-weight: 600; 
       margin-bottom: 5px; 
-      color: #ff4757; 
+      color: #c2410c; 
     }
 
     #station-subtitle { 
@@ -156,7 +156,7 @@
 
     #status-indicator { 
       font-size: 0.85em; 
-      color: #747d8c; 
+      color: #5f6875; 
       margin-bottom: 10px; 
       min-height: 20px; 
     }
@@ -170,7 +170,7 @@
     }
 
     .btn-play-pause { 
-      background-color: #ff4757; 
+      background-color: #c2410c; 
       color: white; 
       border: none; 
       padding: 12px 35px; 
@@ -178,7 +178,7 @@
       cursor: pointer; 
       font-size: 18px; 
       font-weight: 600; 
-      box-shadow: 0 4px 15px rgba(255, 71, 87, 0.3);
+      box-shadow: 0 4px 15px rgba(194, 65, 12, 0.3);
       display: flex;
       align-items: center;
       gap: 8px;
@@ -187,7 +187,7 @@
     }
 
     .btn-play-pause:hover { 
-      background-color: #ff6b81; 
+      background-color: #9a3412; 
       transform: translateY(-2px); 
     }
 
@@ -202,7 +202,7 @@
 
     input[type=range] { 
       cursor: pointer; 
-      accent-color: #ff4757; 
+      accent-color: #c2410c; 
       width: 100px; 
     }
 
@@ -233,15 +233,15 @@
     .radio-grid li:hover { 
       transform: translateY(-8px); 
       box-shadow: 0 10px 20px rgba(0,0,0,0.1); 
-      border-color: #ff4757; 
+      border-color: #c2410c; 
     }
 
     .radio-grid li.is-active {
-      border-color: #ff4757;
-      box-shadow: 0 0 0 2px rgba(255,71,87,0.16), 0 8px 22px rgba(0,0,0,0.08);
+      border-color: #c2410c;
+      box-shadow: 0 0 0 2px rgba(194,65,12,0.16), 0 8px 22px rgba(0,0,0,0.08);
     }
     .radio-grid li:focus-visible, .btn-play-pause:focus-visible, .top-button:focus-visible {
-      outline: 3px solid rgba(255,71,87,0.45);
+      outline: 3px solid rgba(194,65,12,0.45);
       outline-offset: 3px;
     }
     #status-indicator {
@@ -270,7 +270,7 @@
     
     #loading-message { 
       font-size: 1em; 
-      color: #747d8c; 
+      color: #5f6875; 
       margin: 30px 0; 
     }
 
@@ -280,7 +280,7 @@
       padding: 30px 20px; 
       border-top: 1px solid #ddd;
       font-size: 14px; 
-      color: #747d8c;
+      color: #5f6875;
     }
 
     body.dark-theme footer { 
@@ -289,7 +289,7 @@
     }
 
     footer a { 
-      color: #ff4757; 
+      color: #c2410c; 
       text-decoration: none; 
       margin: 0 5px; 
     }
@@ -340,6 +340,8 @@
   .radio-grid img { width:66px; height:66px; }
 }
 
+body.dark-theme a[href="remote.html"]{color:#fb923c!important}
+body.dark-theme h1{color:#fb923c}
 </style>
 </head>
 <body>
@@ -352,7 +354,7 @@
   </button>
 
   <h1><i class="fa-solid fa-radio"></i> Tadio+ วิทยุออนไลน์</h1>
-  <p style="margin:-8px auto 14px;font-size:13px"><a href="remote.html" style="color:#ff4757;text-decoration:none"><i class="fa-solid fa-mobile-screen-button"></i> เปิดรีโมตมือถือ</a></p>
+  <p style="margin:-8px auto 14px;font-size:13px"><a href="remote.html" style="color:#c2410c;text-decoration:none"><i class="fa-solid fa-mobile-screen-button"></i> เปิดรีโมตมือถือ</a></p>
   
   <div class="search-wrapper">
     <i class="fa-solid fa-magnifying-glass"></i>
@@ -554,7 +556,14 @@
     } catch (error) {
       console.error('โหลดรายการวิทยุไม่สำเร็จ:', error);
       textLoading.style.display = 'block';
-      textLoading.textContent = 'โหลดรายชื่อสถานีไม่สำเร็จ กรุณารีเฟรชหน้าเว็บหรือตรวจสอบ Worker';
+      textLoading.textContent = 'โหลดรายชื่อสถานีไม่ได้ ตรวจสอบอินเทอร์เน็ตแล้วลองอีกครั้ง ';
+        const retry = document.createElement('button');
+        retry.type = 'button';
+        retry.className = 'top-button';
+        retry.style.cssText = 'position:static;display:block;margin:12px auto';
+        retry.textContent = 'ลองอีกครั้ง';
+        retry.onclick = loadRadioStations;
+        textLoading.append(retry);
     }
   }
 

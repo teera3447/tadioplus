@@ -40,7 +40,7 @@ button{color:inherit;cursor:pointer;touch-action:manipulation}
   font-size:12px;border:1px solid var(--line);border-radius:999px;
   padding:8px 12px;background:#151515;color:#c7c7c7;
 }
-.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:#777}
+.pill:before{content:"";width:7px;height:7px;border-radius:50%;background:#949494}
 .pill.online{color:#9ce8b8;border-color:#285b3c;background:#102017}
 .pill.online:before{background:var(--success);box-shadow:0 0 10px #53d68a88}
 .pill.offline{color:#ffc0b4}
@@ -60,7 +60,7 @@ input:not([type=range]){
   transition:border-color .18s,box-shadow .18s;
 }
 input:not([type=range]):focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(255,121,0,.15)}
-input::placeholder{color:#777}
+input::placeholder{color:#949494}
 button{border:0;transition:transform .15s,background .15s,border-color .15s,filter .15s}
 button:active{transform:scale(.97)}
 button:focus-visible{outline:2px solid var(--accent-2);outline-offset:3px}
@@ -114,7 +114,7 @@ input[type=range]{
   border:1px solid #65352e;border-radius:13px;margin-top:2px;
 }
 .disconnect:hover{background:#281313;border-color:#b34b3d}
-footer{text-align:center;color:#777;font-size:11px;padding:19px 4px 4px}
+footer{text-align:center;color:#949494;font-size:11px;padding:19px 4px 4px}
 @media(min-width:520px){.app{padding-top:30px}}
 @media(max-width:380px){
   .app{padding-left:12px;padding-right:12px}

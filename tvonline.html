@@ -93,10 +93,10 @@ header{
 .player-overlay h2{margin:0;font-size:19px;font-weight:500}
 .player-overlay p{margin:0;font-size:14px;color:var(--muted);max-width:440px}
 .btn-retry{
-  margin-top:6px;padding:9px 22px;border-radius:999px;border:none;background:var(--accent);
+  margin-top:6px;padding:9px 22px;border-radius:999px;border:none;background:#c2410c;
   color:#fff;font:inherit;font-size:14px;cursor:pointer;display:inline-flex;align-items:center;gap:8px;
 }
-.btn-retry:hover{background:var(--accent-hover)}
+.btn-retry:hover{background:#9a3412}
 .btn-retry.hidden{display:none}
 
 #sidebar{
@@ -125,7 +125,7 @@ header{
   font-size:12px;padding:6px 13px;border-radius:999px;cursor:pointer;display:inline-flex;align-items:center;gap:5px;
 }
 .chip:hover{border-color:var(--accent)}
-.chip.active{background:var(--accent);color:#fff;border-color:var(--accent)}
+.chip.active{background:#c2410c;color:#fff;border-color:var(--accent)}
 
 #channel-list{
   flex:1;min-height:0;overflow-y:auto;padding:4px 8px 16px;-webkit-overflow-scrolling:touch;
@@ -137,6 +137,8 @@ header{
 }
 .ch-item:hover{background:var(--card-hover)}
 .ch-item.is-active{background:var(--card-active)}
+.ch-open{display:flex;align-items:center;gap:inherit;flex:1;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ch-open:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 .ch-logo{
   width:68px;height:68px;border-radius:50%;background:var(--logo-bg);
   display:flex;align-items:center;justify-content:center;overflow:hidden;flex-shrink:0;
@@ -151,7 +153,7 @@ header{
 }
 .ch-sub .name{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .live-badge{
-  margin-left:auto;background:var(--accent);color:#fff;font-size:11px;padding:4px 9px;
+  margin-left:auto;background:#c2410c;color:#fff;font-size:11px;padding:4px 9px;
   border-radius:4px;white-space:nowrap;flex-shrink:0;display:none;
 }
 .ch-item.is-active .live-badge{display:inline-block}
@@ -165,7 +167,7 @@ header{
 
 .back-top-btn{
   display:none;position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom));z-index:30;
-  border:none;border-radius:999px;background:var(--accent);color:#fff;font:inherit;font-size:13px;
+  border:none;border-radius:999px;background:#c2410c;color:#fff;font:inherit;font-size:13px;
   font-weight:500;padding:10px 16px;box-shadow:0 6px 20px rgba(0,0,0,.35);cursor:pointer;align-items:center;gap:6px;
 }
 .back-top-btn.show{display:inline-flex}
@@ -216,8 +218,11 @@ body.theater #main{padding-right:24px}
     border-radius:12px;contain-intrinsic-size:112px;
   }
   .ch-item.is-active{border-color:var(--accent)}
-  .ch-logo{width:56px;height:56px}
+  .ch-open{display:flex;align-items:center;gap:inherit;flex:1;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ch-open:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ch-logo{width:56px;height:56px}
   .ch-logo img{width:72%;height:72%}
+  .ch-open{flex-direction:column;width:100%;text-align:center}
   .ch-meta{width:100%;flex:0 1 auto;align-items:center;gap:2px}
   .ch-title{width:100%;font-size:12px;text-align:center}
   .ch-sub{justify-content:center;font-size:10px;gap:4px}
@@ -231,7 +236,9 @@ body.theater #main{padding-right:24px}
   .brand span{display:none}
   #channel-list{gap:5px;padding-left:6px;padding-right:6px}
   .ch-item{min-height:104px;contain-intrinsic-size:104px}
-  .ch-logo{width:50px;height:50px}
+  .ch-open{display:flex;align-items:center;gap:inherit;flex:1;min-width:0;padding:0;border:0;background:none;color:inherit;font:inherit;text-align:left;cursor:pointer}
+.ch-open:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.ch-logo{width:50px;height:50px}
 }
 @media(orientation:landscape) and (max-width:860px){
   #player-wrapper{max-height:72vh;aspect-ratio:16/9}
@@ -313,7 +320,7 @@ body.theater #main{padding-right:24px}
   const CACHE_KEY = "tadioplus_tv_cache_v4";
   const FAV_KEY = "tadioplus_tv_favorites";
   const RECENT_KEY = "tadioplus_tv_recent";
-  const THEME_KEY = "tadioplus_tv_theme";
+  const THEME_KEY = "tadio-theme";
   const QUALITY_KEY = "tadioplus_tv_quality";
   const FALLBACK_LOGO = "data:image/svg+xml;utf8," + encodeURIComponent(
     '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 50 50"><rect width="50" height="50" fill="#9a9a9a" opacity=".25"/><text x="25" y="30" font-size="12" text-anchor="middle" fill="#9a9a9a">TV</text></svg>'
@@ -705,10 +712,13 @@ body.theater #main{padding-right:24px}
     document.body.classList.toggle("light", light);
     themeBtn.innerHTML = light ? '<i class="fa-solid fa-moon"></i>' : '<i class="fa-solid fa-sun"></i>';
     themeBtn.title = light ? "สลับเป็นธีมมืด" : "สลับเป็นธีมขาว";
-    try { localStorage.setItem(THEME_KEY, mode); } catch {}
   }
   applyTheme(localStorage.getItem(THEME_KEY) === "light" ? "light" : "dark");
-  themeBtn.addEventListener("click", () => applyTheme(document.body.classList.contains("light") ? "dark" : "light"));
+  themeBtn.addEventListener("click", () => {
+    const mode = document.body.classList.contains("light") ? "dark" : "light";
+    applyTheme(mode);
+    try { localStorage.setItem(THEME_KEY, mode); } catch {}
+  });
   theaterBtn.addEventListener("click", () => document.body.classList.toggle("theater"));
 
   window.addEventListener("scroll", () => {
@@ -871,7 +881,11 @@ body.theater #main{padding-right:24px}
     fav.title = "ปักหมุดช่องโปรด";
     fav.innerHTML = isFav ? '<i class="fa-solid fa-star"></i>' : '<i class="fa-regular fa-star"></i>';
 
-    div.append(logo, meta, live, fav);
+    const open = document.createElement("button");
+    open.type = "button";
+    open.className = "ch-open";
+    open.append(logo, meta);
+    div.append(open, live, fav);
     return div;
   }
 

@@ -13,6 +13,7 @@
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
   
   <style>
+    *, *::before, *::after { box-sizing: border-box; }
     body {
       font-family: 'Kanit', sans-serif;
       margin: 0;
@@ -67,7 +68,7 @@
     
     .menu-button i {
         font-size: 1.2em;
-        color: #ff4757;
+        color: #c2410c;
     }
     
     .theme-toggle {
@@ -144,7 +145,7 @@
   </div>
 
   <div class="container" style="padding-top: 20px; padding-bottom: 20px;">
-    <h1 style="font-size: 1.4em; margin-bottom: 15px;">เพิ่มเติม</h1>
+    <h1 style="font-size: 1em; font-weight: 400; margin: 0 0 8px;">เพิ่มเติม</h1>
     
     <a href="https://tadioplusold.42web.io/index.html" class="menu-button" target="_blank" rel="noopener noreferrer" style="font-size: 1em; padding: 10px;">
         <i class="fa-brands fa-chrome" style="color: #555;"></i> รันเบราว์เซอร์เก่า คลิกที่นี่
@@ -166,21 +167,16 @@
         body.classList.remove('dark');
         themeBtn.innerHTML = '<i class="fa-solid fa-moon"></i>';
       }
-      localStorage.setItem('theme', theme);
     }
 
     function toggleTheme() {
-      setTheme(body.classList.contains('dark') ? 'light' : 'dark');
+      const next = body.classList.contains('dark') ? 'light' : 'dark';
+      setTheme(next);
+      localStorage.setItem('tadio-theme', next);
     }
 
-    const savedTheme = localStorage.getItem('theme') || 'light';
+    const savedTheme = localStorage.getItem('tadio-theme') || localStorage.getItem('theme') || 'light';
     setTheme(savedTheme);
-
-    if('serviceWorker' in navigator) {
-      navigator.serviceWorker.register('sw.js')
-      .then(reg => console.log('Service Worker Registered'))
-      .catch(err => console.log('Service Worker Failed', err));
-    }
   </script>
 </body>
 </html>
