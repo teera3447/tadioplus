@@ -58,9 +58,9 @@ https://live888.gstreamcdn.com/app/ch7hd_111/ts:master.m3u8
 #EXTINF:-1 tvg-chno="36" ch-number="36" tvg-id="PPTVHD.th" tvg-name="PPTVHD" tvg-logo="https://cms.dmpcdn.com/livetv/2023/08/28/012eed00-458a-11ee-bd2b-6734a2d9e428_webp_original.webp" group-title="Digital TV", PPTVHD
 https://live888.gstreamcdn.com/hls-uploaded/pptv_channel/prog_index.m3u8
 #EXTINF:-1 tvg-chno="89" ch-number="89" tvg-id="Boomerang.th" tvg-name="Boomerang" tvg-logo="https://cms.dmpcdn.com/livetv/2025/06/02/e810afc0-3fba-11f0-8cc5-8d160eb89f9f_webp_original.webp" group-title="Cartoon", Boomerang
-https://boomerang.aenatdanai.workers.dev/
+https://lb1-live-mv.v2h-cdn.com/partner/boom_part/boomreang.m3u8
 #EXTINF:-1 tvg-chno="92" ch-number="92" tvg-id="Mango Mojito.th" tvg-name="Mango Mojito" tvg-logo="https://cms.dmpcdn.com/livetv/2026/03/17/31ae0b50-21ab-11f1-86ca-bdff6dfe030c_webp_original.webp" group-title="Cartoon", Mango Mojito
-https://mangomojito.aenatdanai.workers.dev/
+https://lb1-live-mv.v2h-cdn.com/partner/boom_cartoon_part/boom_catoon.m3u8
 #EXTINF:-1 tvg-chno="101" ch-number="101" tvg-id="MVLAO.la" tvg-name="MVLAO" tvg-logo="https://media-mvtv.imgix.net/channel/33_y_H4Rw5iJ7py10NvGAPEhWbYD6SgfarXOc.png" group-title="Entertain", MVLAO
 https://streamndhome.hosthome.loan/mvlao.m3u8
 #EXTINF:-1 tvg-chno="102" ch-number="102" tvg-id="MVM.mn" tvg-name="MVM" tvg-logo="https://media-mvtv.imgix.net/channel/34_y_PNWygduIqYU4DxtCrMoRzp60JFbkAGHO.png" group-title="Entertain", MVM
@@ -135,5 +135,5 @@ https://cdn-live.dltv.ac.th/dltv13.m3u8
 https://cdn-live.dltv.ac.th/dltv14.m3u8
 #EXTINF:-1 tvg-chno="215" ch-number="215" tvg-id="DLTV15.th" tvg-name="DLTV15" tvg-logo="https://dltv.ac.th/themes/default/assets/images/DLTV/logo-channel-15.png" group-title="Education", DLTV15
 https://cdn-live.dltv.ac.th/dltv15.m3u8
-#EXTINF:-1 tvg-chno="300" ch-number="300" tvg-id="Test1.th" tvg-name="Test1" tvg-logo="" group-title="Test", Test1
+#EXTINF:-1 tvg-chno="300" ch-number="300" tvg-id="SuwannabhumiTV.th" tvg-name="SuwannabhumiTV" tvg-logo="" group-title="Other", SuwannabhumiTV 
 https://live.bangkokstream.com:19360/suwannabhumi/suwannabhumi.m3u8
